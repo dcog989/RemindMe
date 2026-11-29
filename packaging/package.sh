@@ -17,25 +17,25 @@ arches="${ARCHES:-x86_64}"
 runtime="${RUNTIME:-$(command -v podman || command -v docker || true)}"
 
 for file in krunner-plugininstallerrc packaging/kns/krunner-remindme-launcher.sh; do
-    if ! git ls-files --error-unmatch "$file" >/dev/null 2>&1; then
-        echo "$file is not committed; commit it before packaging" >&2
-        exit 1
-    fi
+  if ! git ls-files --error-unmatch "$file" >/dev/null 2>&1; then
+    echo "$file is not committed; commit it before packaging" >&2
+    exit 1
+  fi
 done
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
-    echo "tracked files are modified; commit them before packaging" >&2
-    exit 1
+  echo "tracked files are modified; commit them before packaging" >&2
+  exit 1
 fi
 if [ -z "$runtime" ]; then
-    echo "neither podman nor docker is installed; the payload is built in a container" >&2
-    exit 1
+  echo "neither podman nor docker is installed; the payload is built in a container" >&2
+  exit 1
 fi
 
 # Single source of truth for the version: the project() declaration.
 version="$(sed -n 's/^project(remindme VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)"
 if [ -z "$version" ]; then
-    echo "could not read the version from project() in CMakeLists.txt" >&2
-    exit 1
+  echo "could not read the version from project() in CMakeLists.txt" >&2
+  exit 1
 fi
 
 name="remindme-$version"
@@ -53,9 +53,9 @@ cp packaging/kns/krunner-remindme-launcher.sh "$payload/packaging/kns/"
 # install tree. Only the files the launcher needs are copied out of it; the D-Bus service file
 # is left behind because krunner-plugininstaller writes its own, pointing at the launcher.
 build() {
-    local platform="$1" stage="$2"
-    "$runtime" run --rm --platform "linux/$platform" -v "$root":/src:ro -v "$stage":/prefix "$image" \
-        bash -euo pipefail -c '
+  local platform="$1" stage="$2"
+  "$runtime" run --rm --platform "linux/$platform" -v "$root":/src:ro -v "$stage":/prefix "$image" \
+    bash -euo pipefail -c '
             dnf install -y --setopt=install_weak_deps=False \
                 cmake gcc-c++ gettext extra-cmake-modules \
                 qt6-qtbase-devel kf6-kcoreaddons-devel kf6-ki18n-devel kf6-knotifications-devel kf6-kconfig-devel
@@ -68,52 +68,52 @@ build() {
 
 first_stage=""
 for arch in $arches; do
-    case "$arch" in
-    x86_64) platform=amd64 ;;
-    aarch64) platform=arm64 ;;
-    *)
-        echo "unsupported architecture: $arch" >&2
-        exit 1
-        ;;
-    esac
+  case "$arch" in
+  x86_64) platform=amd64 ;;
+  aarch64) platform=arm64 ;;
+  *)
+    echo "unsupported architecture: $arch" >&2
+    exit 1
+    ;;
+  esac
 
-    stage="$work/$arch"
-    mkdir -p "$stage"
-    echo "==> building $arch ($image)"
-    build "$platform" "$stage"
+  stage="$work/$arch"
+  mkdir -p "$stage"
+  echo "==> building $arch ($image)"
+  build "$platform" "$stage"
 
-    binary="$(find "$stage" -type f -name krunner-remindme -print -quit)"
-    if [ -z "$binary" ]; then
-        echo "the build produced no krunner-remindme binary" >&2
-        exit 1
-    fi
-    install -m 755 "$binary" "$payload/bin/krunner-remindme-$arch"
-    if [ -z "$first_stage" ]; then
-        first_stage="$stage"
-    fi
+  binary="$(find "$stage" -type f -name krunner-remindme -print -quit)"
+  if [ -z "$binary" ]; then
+    echo "the build produced no krunner-remindme binary" >&2
+    exit 1
+  fi
+  install -m 755 "$binary" "$payload/bin/krunner-remindme-$arch"
+  if [ -z "$first_stage" ]; then
+    first_stage="$stage"
+  fi
 done
 
 # Architecture-independent: the runner and app metadata, the icon, the notification config and
 # the catalogues, where the install rules place them.
 for dir in applications icons knotifications6 krunner locale; do
-    if [ -d "$first_stage/share/$dir" ]; then
-        mkdir -p "$payload/share"
-        cp -a "$first_stage/share/$dir" "$payload/share/"
-    fi
+  if [ -d "$first_stage/share/$dir" ]; then
+    mkdir -p "$payload/share"
+    cp -a "$first_stage/share/$dir" "$payload/share/"
+  fi
 done
 
 # The launcher copies these out of the payload; krunner-plugininstaller reads MetaDataFile from
 # it. A missing file here means a broken install for every store user, so fail the release.
 metadata="$payload/share/krunner/dbusplugins/plasma-runner-remindme.desktop"
 if [ ! -f "$metadata" ]; then
-    echo "the payload is missing $metadata; the installer would reject it" >&2
-    exit 1
+  echo "the payload is missing $metadata; the installer would reject it" >&2
+  exit 1
 fi
 for arch in $arches; do
-    if [ ! -x "$payload/bin/krunner-remindme-$arch" ]; then
-        echo "the payload has no executable for $arch" >&2
-        exit 1
-    fi
+  if [ ! -x "$payload/bin/krunner-remindme-$arch" ]; then
+    echo "the payload has no executable for $arch" >&2
+    exit 1
+  fi
 done
 
 tar -czf "$out" -C "$work" "$name"

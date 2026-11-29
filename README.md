@@ -74,16 +74,17 @@ While any timer waits, a tray icon appears too: clicking it opens the same *Remi
 
 ## Development
 
-Requirements: C++20 compiler, CMake 3.29+, Qt 6.9+, KDE Frameworks 6.9+, Extra CMake Modules 6.9+, `gettext` and `just`. Tests also need Qt `Test`. `just package` needs podman or docker; `just release` needs `cog` and `gh`.
+Requirements: C++20 compiler, CMake 3.29+, Qt 6.9+, KDE Frameworks 6.9+, Extra CMake Modules 6.9+, `gettext` and `just`. Tests also need Qt `Test`. `just package` needs podman or docker; `just release` needs `cog`.
 
 ```sh
-just                      # Verify the repo: lint, format check, then configure, build and test.
-just ci                   # configure, build and test
-just format               # Format C++ sources and shell scripts in place
-just install              # install a built preset
-just package              # build the KDE Store payload
-just release              # bump, push, build the payload and publish the GitHub release
-just reload               # install and restart KRunner with the local runner
+just                      # Verify the repo: lint, format check, tests, build and workflow lint.
+just check-release        # lint, format check, tests and build; CI adds ASan, Release, clang-tidy.
+just test asan            # AddressSanitizer suite.
+just format               # Format C++ sources and shell scripts in place.
+just install              # build and install the user preset.
+just package              # build the KDE Store payload.
+just release              # bump, tag and push; CI builds and publishes the release.
+just reload               # build, install and restart KRunner with the local runner.
 ```
 
 Uninstall: `./packaging/uninstall.sh`

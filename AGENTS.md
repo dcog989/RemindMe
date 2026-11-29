@@ -46,7 +46,7 @@ remindme/
 │   └── krunner-remindme.notifyrc
 ├── autotests/                           # ctest: remindmetimetest, remindmeenginetest, remindmeadaptertest, remindmeautostarttest, deadlineschedulertest, remindmealarmpresentertest, remindmetrayicontest, remindmeintegrationtest
 ├── po/                                  # translation extraction (Messages.sh)
-├── packaging/                           # install.sh / uninstall.sh / package.sh / release.sh / restart-krunner.sh / preset-args.sh
+├── packaging/                           # install.sh / uninstall.sh / package.sh / restart-krunner.sh / preset-args.sh
 │   └── kns/                             # install launcher for the store package (prebuilt payload)
 └── README.md
 ```
@@ -54,21 +54,21 @@ remindme/
 ### Workflow
 
 - Task runner: `just` (see `justfile`; `just` lists recipes). Never hand-roll configure/build commands when a recipe exists.
-- Verify everything: `just check` (lint, format check, configure, build, test); it is the default recipe.
-- Configure/build/test: `just ci` (runs `cmake --workflow --preset user`). Individual steps: `just configure`, `just build`, `just test`.
+- Verify everything: `just check` (lint, format check, tests, build, workflow lint); it is the default recipe.
+- Configure/build/test: `just init`, `just build`, `just test` (each takes a preset). `just check-release` runs lint, format check, tests and build on the `user` preset; CI also runs `just test asan`, `just test release` and `just tidy`.
 - Presets live in `CMakePresets.json`: `user` (`~/.local`, Debug), `release`, `system`, `asan`. `CMAKE_EXPORT_COMPILE_COMMANDS` is on.
-- Install: `just install` (or `cmake --install build/<preset>`).
+- Install: `just install` (builds, then `cmake --install build/<preset>`).
 - Format: `just format` (clang-format + shfmt); verify with `just format-check`. Don't let a build regenerate the committed `.clang-format`.
 - Lint: `just lint`; missing tools are skipped. `just doctor` reports gaps.
 - Static analysis: `just tidy` (clang-tidy, config in `.clang-tidy`).
-- Git hooks: `lefthook.yml`; install once with `lefthook install`. Pre-commit formats/lints, `commit-msg` runs `cog verify`, pre-push builds and tests.
-- Releases: `cog bump --auto` (`cog.toml`) bumps the `project()` version in `CMakeLists.txt` (the single version source of truth), updates `CHANGELOG.md`, then `post_bump_hooks` push the branch and tag, build the store payload and open the GitHub release. The KDE Store upload stays manual.
-- CI: `.github/workflows/ci.yml` (Arch container: build + test + lint).
+- Git hooks: `lefthook.yml`; install once with `lefthook install`. Pre-commit formats/lints, `commit-msg` runs `cog verify`, pre-push runs `just check`.
+- Releases: `cog bump --auto` (`cog.toml`) bumps the `project()` version in `CMakeLists.txt` (the single version source of truth), updates `CHANGELOG.md`, then `post_bump_hooks` push the branch and tag. The Release workflow builds the store payload and publishes the GitHub release; the KDE Store upload stays manual.
+- CI: `.github/workflows/ci.yml` (Arch container: lint, format, test, build, ASan, Release, clang-tidy) and `.github/workflows/release.yml` (payload + release on a tag).
 
 ### Rules
 
 - Keep one executable: the timer engine, the `org.kde.krunner1` D-Bus runner adaptor and the alarm window live in the same process. Do not reintroduce a compiled KRunner plugin, a client/marshalling layer, a second target or a helper process.
-- Tooling is committed at the repo root (`CMakePresets.json`, `justfile`, `lefthook.yml`, `cog.toml`, `.clang-format`, `.clang-tidy`, `.yamllint`, `.editorconfig`, `.editorconfig-checker.json`, `_typos.toml`). Keep it working when targets or file types change; don't add a second task runner or hook manager.
+- Tooling is committed at the repo root (`CMakePresets.json`, `justfile`, `lefthook.yml`, `cog.toml`, `.clang-format`, `.clang-tidy`, `.yamllint`, `.editorconfig`, `_typos.toml`). Keep it working when targets or file types change; don't add a second task runner or hook manager.
 - Commit messages follow Conventional Commits (`cog verify`). Do not bypass hooks (`--no-verify`).
 - Follow KRunner/KF6 DBus-runner conventions: `#pragma once`, `QDBusAbstractAdaptor`, `QStringLiteral`, `i18n()`. The runner is a D-Bus service (`io.github.dcog989.remindme`), not a compiled plugin.
 - Use ECM install-dir variables (`KDE_INSTALL_*`) rather than hardcoded paths, so user- and system-prefix installs both work.
@@ -93,6 +93,7 @@ remindme/
 - Do not create documentation files unless explicitly requested.
 - Adhere to <https://develop.kde.org/hig/>.
 - Use APCA rather than WCAG for color contrast.
+- Use international spelling, 'color', etc.
 
 ### Author Environment
 
@@ -117,10 +118,8 @@ remindme/
 
 ### Communication Style
 
-- Short declarative sentences, one idea per line.
-- Instructions: numbered steps, one action each (exact command, path, or code); no prose recap.
-- Explanations: essential context only. End question answers with `TL;DR:`, one sentence; omit for status updates and completed work.
-- Tone: no preamble, restating, hedging, disclaimers, emotional framing, or closing offers.
+- One idea per sentence and line. Answer first; two lines of support max.
+- Instructions: numbered, one action each; no recap.
+- Explanations: essential facts only. Questions end with a one-sentence `TL;DR:`.
+- No preamble, restating, hedging, disclaimers, self-reference, closing offers, or unrequested extras (alternatives, footers, skipped-item notes).
 - Ask when requirements are ambiguous.
-- Answer only what was asked; omit skipped items, asides, and optional suggestions unless requested.
-- Do not append a "skipped / risk" footer.

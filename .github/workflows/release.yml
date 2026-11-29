@@ -1,0 +1,86 @@
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]*"]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  payload:
+    name: Build KDE Store payload
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: just
+      - name: Check the tag matches the project version
+        run: |
+          version="$(sed -n 's/^project(remindme VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "tag ${GITHUB_REF_NAME} does not match project version v${version}: run 'cog bump'" >&2
+            exit 1
+          fi
+      - name: Build payload
+        run: just package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kde-store-payload
+          path: dist/*.tar.gz
+
+  release:
+    name: Publish release
+    needs: payload
+    permissions:
+      contents: write # gh release create/upload needs it
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: kde-store-payload
+          path: dist
+      - name: Install cocogitto
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(gh api repos/cocogitto/cocogitto/releases/latest --jq .tag_name)"
+          curl -fsSL "https://github.com/cocogitto/cocogitto/releases/download/${version}/cocogitto-${version}-x86_64-unknown-linux-musl.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin --strip-components=1 x86_64-unknown-linux-musl/cog
+      - name: Check CHANGELOG.md is committed
+        run: |
+          if ! git cat-file -e "${GITHUB_REF_NAME}:CHANGELOG.md"; then
+            echo "CHANGELOG.md is missing at ${GITHUB_REF_NAME}: run 'cog bump' before tagging" >&2
+            exit 1
+          fi
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: just
+      - name: Generate release notes
+        run: just changelog "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+      - name: Build source archive
+        run: git archive --format=tar.gz --prefix="${GITHUB_REF_NAME}/" -o "source-${GITHUB_REF_NAME}.tar.gz" "$GITHUB_REF_NAME"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            dist/*.tar.gz \
+            "source-${GITHUB_REF_NAME}.tar.gz" \
+            CHANGELOG.md \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --verify-tag

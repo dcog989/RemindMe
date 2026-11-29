@@ -13,16 +13,16 @@ binary="$(dirname "$data_home")/libexec/remindme/krunner-remindme"
 payload="$project_dir/bin/krunner-remindme-$(uname -m)"
 
 notify() {
-    if command -v kdialog >/dev/null 2>&1; then
-        kdialog --error "$1"
-    elif command -v notify-send >/dev/null 2>&1; then
-        notify-send -u critical "RemindMe" "$1"
-    fi
+  if command -v kdialog >/dev/null 2>&1; then
+    kdialog --error "$1"
+  elif command -v notify-send >/dev/null 2>&1; then
+    notify-send -u critical "RemindMe" "$1"
+  fi
 }
 
 if [ ! -x "$payload" ]; then
-    notify "RemindMe: this download has no binary for $(uname -m). Install it again from KRunner's Get New Plugins."
-    exit 1
+  notify "RemindMe: this download has no binary for $(uname -m). Install it again from KRunner's Get New Plugins."
+  exit 1
 fi
 
 mkdir -p "$(dirname "$binary")"
@@ -33,16 +33,16 @@ install -m 755 "$payload" "$binary"
 # RemindmeAutostart::execArgument() (Desktop Entry Exec rules: double quotes, in-quote specials
 # escaped, '%' doubled), then escape the body for sed's replacement text and wrap it in quotes.
 desktop_exec_argument() {
-    local s="$1"
-    s=${s//\\/\\\\}
-    s=${s//\"/\\\"}
-    s=${s//\`/\\\`}
-    s=${s//\$/\\\$}
-    s=${s//%/%%}
-    s=${s//\\/\\\\} # sed replacement: a literal backslash must be doubled
-    s=${s//&/\\&}   # sed replacement: '&' means the whole match
-    s=${s//|/\\|}   # sed delimiter
-    printf '"%s"' "$s"
+  local s="$1"
+  s=${s//\\/\\\\}
+  s=${s//\"/\\\"}
+  s=${s//\`/\\\`}
+  s=${s//\$/\\\$}
+  s=${s//%/%%}
+  s=${s//\\/\\\\} # sed replacement: a literal backslash must be doubled
+  s=${s//&/\\&}   # sed replacement: '&' means the whole match
+  s=${s//|/\\|}   # sed delimiter
+  printf '"%s"' "$s"
 }
 exec_arg=$(desktop_exec_argument "$binary")
 sed -i "s|^Exec=.*|Exec=$exec_arg|" "$project_dir/share/applications/krunner-remindme.desktop"
@@ -50,15 +50,15 @@ sed -i "s|^Exec=.*|Exec=$exec_arg|" "$project_dir/share/applications/krunner-rem
 # share/krunner/dbusplugins is not copied: krunner-plugininstaller already placed the runner
 # metadata and the D-Bus service file that runs this script.
 for dir in applications icons knotifications6 locale; do
-    if [ -d "$project_dir/share/$dir" ]; then
-        mkdir -p "$data_home"
-        cp -a "$project_dir/share/$dir" "$data_home/"
-    fi
+  if [ -d "$project_dir/share/$dir" ]; then
+    mkdir -p "$data_home"
+    cp -a "$project_dir/share/$dir" "$data_home/"
+  fi
 done
 
 if command -v ldd >/dev/null 2>&1 && ldd "$binary" 2>/dev/null | grep -q 'not found'; then
-    notify "RemindMe: libraries the plugin needs are missing:"$'\n'"$(ldd "$binary" | grep 'not found')"
-    exit 1
+  notify "RemindMe: libraries the plugin needs are missing:"$'\n'"$(ldd "$binary" | grep 'not found')"
+  exit 1
 fi
 
 exec "$binary"

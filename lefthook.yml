@@ -1,67 +1,35 @@
 #
-# Git hooks for remindme. Install once with:
-#
-#     lefthook install
-#
-# Jobs whose tool is not installed (or whose config does not exist yet) are
-# skipped, so the repository stays usable with a partial toolchain:
-# run `just doctor` to see what is missing.
-min_version: 2.0.0
+# Git hooks for remindme. Install once with `lefthook install`; `just doctor` reports
+# missing tools.
 
 pre-commit:
   parallel: true
-  jobs:
-    - name: clang-format
+  commands:
+    clang-format:
       glob: "*.{c,cc,cpp,cxx,h,hpp,hxx}"
       run: just format-clang-staged {staged_files}
       stage_fixed: true
-      skip:
-        - run: "! command -v clang-format >/dev/null 2>&1"
-
-    - name: typos
+    typos:
       run: just lint-typos-staged {staged_files}
-      skip:
-        - run: "! command -v typos >/dev/null 2>&1"
-
-    - name: shellcheck
+    shellcheck:
       glob: "*.{sh,bash}"
       run: just lint-shellcheck-staged {staged_files}
-      skip:
-        - run: "! command -v shellcheck >/dev/null 2>&1"
-
-    - name: shfmt
+    shfmt:
       glob: "*.{sh,bash}"
       run: just format-shfmt-staged {staged_files}
       stage_fixed: true
-      skip:
-        - run: "! command -v shfmt >/dev/null 2>&1"
-
-    - name: yamllint
+    yamllint:
       glob: "*.{yml,yaml}"
       run: just lint-yamllint-staged {staged_files}
-      skip:
-        - run: "! command -v yamllint >/dev/null 2>&1"
-
-    - name: editorconfig-checker
-      run: just lint-editorconfig-staged {staged_files}
-      skip:
-        - run: "! command -v editorconfig-checker >/dev/null 2>&1"
-
-    - name: gitleaks
+    gitleaks:
       run: just lint-gitleaks-staged
-      skip:
-        - run: "! command -v gitleaks >/dev/null 2>&1"
 
 commit-msg:
-  jobs:
-    - name: conventional-commit
-      run: just commit-check {1} --ignore-merge-commits --ignore-fixup-commits
-      skip:
-        - run: "! command -v cog >/dev/null 2>&1"
+  commands:
+    conventional-commits:
+      run: just commit-check {1}
 
 pre-push:
-  jobs:
-    - name: build-and-test
-      run: just ci
-      skip:
-        - run: "test ! -e CMakeLists.txt"
+  commands:
+    check:
+      run: just check

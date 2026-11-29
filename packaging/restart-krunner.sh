@@ -13,19 +13,19 @@ set -euo pipefail
 pkill -f '[k]runner-remindme' || true
 
 if systemctl --user cat plasma-krunner.service >/dev/null 2>&1; then
-    pkill -f '[k]runner --daemon' || true
-    # No reset-failed first: killing the daemon can let systemd collect this static unit, and
-    # reset-failed would then fail with a misleading "not loaded". restart starts it either way.
-    systemctl --user restart plasma-krunner.service
-    systemctl --user is-active --quiet plasma-krunner.service || {
-        echo "krunner did not start; check: journalctl --user -u plasma-krunner.service" >&2
-        exit 1
-    }
+  pkill -f '[k]runner --daemon' || true
+  # No reset-failed first: killing the daemon can let systemd collect this static unit, and
+  # reset-failed would then fail with a misleading "not loaded". restart starts it either way.
+  systemctl --user restart plasma-krunner.service
+  systemctl --user is-active --quiet plasma-krunner.service || {
+    echo "krunner did not start; check: journalctl --user -u plasma-krunner.service" >&2
+    exit 1
+  }
 else
-    if command -v kquitapp6 >/dev/null 2>&1; then
-        kquitapp6 krunner >/dev/null 2>&1 || true
-    fi
-    if command -v krunner >/dev/null 2>&1; then
-        setsid -f krunner --daemon >/dev/null 2>&1
-    fi
+  if command -v kquitapp6 >/dev/null 2>&1; then
+    kquitapp6 krunner >/dev/null 2>&1 || true
+  fi
+  if command -v krunner >/dev/null 2>&1; then
+    setsid -f krunner --daemon >/dev/null 2>&1
+  fi
 fi

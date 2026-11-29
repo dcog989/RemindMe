@@ -1,57 +1,79 @@
-#
-# Task runner for remindme. Run `just` to list recipes.
-# Build configuration lives in CMakePresets.json; hooks live in lefthook.yml.
+# --- just conventions ---------------------------------------------------------------
+# - One runner per repo: no Makefile; scripts stay in package.json/Cargo.toml; CI calls `just`, never the tool underneath.
+# - Same recipe names everywhere; add a recipe instead of typing the raw tool.
+# - Stages exist where the project has them; a missing stage is exempt, lint and format never.
+# - `install` is the only `sudo` recipe. Optional: dev, run, package, clean, update, release.
+# - check mirrors CI, lockfiles included (`cargo test --locked`, `bun install --frozen-lockfile`); jobs may narrow it to `just lint` / `just test`.
+# - Forwarding recipes are one body line, never the script body; cross-directory work lives here, not in a `package.json` script that `cd`s away.
+# - Recipes hold only unguessable knowledge: flags, ordering, env vars, install prefixes, tool versions; not a `cargo build` alias.
+# - POSIX `sh` unless fish is needed; no secrets, no network in `check`, no system mutation outside `install`.
+# - No recipe installs or downloads tools: call them from PATH; CI pins and installs them.
+# - CI jobs that lack a tool narrow `check`, never add an install step to a recipe.
+# - Hooks pass file lists to `*-staged` and argument recipes.
+# - Edit this header in `~/Projects/.scaffold/template/justfile.jinja` first, then the repos.
+# --- end just conventions -----------------------------------------------------------
 
-# Verify the repo: lint, format check, then configure, build and test.
+#----------------------------------------------------------------------
+# Verify the repo: lint, format check, tests, build and workflows.
 default: check
 
-# ---------------------------------------------------------------------------
-# Build
-# ---------------------------------------------------------------------------
+#----------------------------------------------------------------------
+# Build a configured preset.
+build preset="user": (init preset)
+    cmake --build --preset {{ preset }}
 
-# Configure a preset (user, release, system, asan)
-configure preset="user":
-    cmake --preset {{preset}}
+#----------------------------------------------------------------------
+# Print the changelog for a tag (`just changelog v1.2.3`).
+changelog at:
+    cog changelog --at {{ at }}
 
-# Build a configured preset
-build preset="user" *args:
-    cmake --build --preset {{preset}} -- {{args}}
+#----------------------------------------------------------------------
+# Everything CI checks, plus workflow lint.
+check: check-release workflows
 
-# Run the test suite for a preset
-test preset="user" *args:
-    ctest --preset {{preset}} {{args}}
+#----------------------------------------------------------------------
+# Lint, format check, tests and build.
+check-release: lint format-check test
 
-# Configure, build and test in one command
-ci preset="user":
-    cmake --workflow --preset {{preset}}
-
-# Verify the repo: lint, format check and the full ci workflow
-check: lint format-check ci
-
-# Install a built preset
-install preset="user":
-    cmake --install build/{{preset}}
-
-# Extract translatable strings into po/krunner_remindme.pot
-pot:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    XGETTEXT="${XGETTEXT:-xgettext}" podir=po bash po/Messages.sh
-
-# Remove all build trees
+#----------------------------------------------------------------------
+# Remove build trees and packaging output.
 clean:
-    cmake -E rm -rf build
+    cmake -E rm -rf build dist
 
-# ---------------------------------------------------------------------------
-# Quality
-# ---------------------------------------------------------------------------
+#----------------------------------------------------------------------
+# Verify a commit message file, as the commit-msg hook passes it.
+commit-check file *args:
+    cog verify --file {{ file }} {{ args }}
 
-# Format C++ sources and shell scripts in place
+#----------------------------------------------------------------------
+# Verify commit messages in a range (`just commits origin/main..HEAD`).
+commits range="origin/main..HEAD":
+    cog check {{ range }}
+
+#----------------------------------------------------------------------
+# Report which tools the recipes need are missing.
+doctor:
+    #!/usr/bin/env bash
+    set -uo pipefail
+    missing=0
+    for tool in actionlint clang-format clang-tidy cmake cog gh gitleaks just \
+                lefthook ninja podman shellcheck shfmt typos yamllint zizmor; do
+        if command -v "$tool" >/dev/null 2>&1; then
+            printf 'ok      %s\n' "$tool"
+        else
+            printf 'MISSING %s\n' "$tool"
+            missing=1
+        fi
+    done
+    exit "$missing"
+
+#----------------------------------------------------------------------
+# Format C++ sources and shell scripts in place.
 format:
     #!/usr/bin/env bash
     set -uo pipefail
-    cpp=$(git ls-files '*.c' '*.cc' '*.cpp' '*.cxx' '*.h' '*.hpp' '*.hxx')
-    sh=$(git ls-files '*.sh' '*.bash')
+    cpp=$(git ls-files '*.c' '*.cc' '*.cpp' '*.cxx' '*.h' '*.hpp' '*.hxx' | while read -r f; do [ -e "$f" ] && printf '%s\n' "$f"; done)
+    sh=$(git ls-files '*.sh' '*.bash' | while read -r f; do [ -e "$f" ] && printf '%s\n' "$f"; done)
     if command -v clang-format >/dev/null 2>&1 && [ -n "$cpp" ]; then
         clang-format -i $cpp
     fi
@@ -59,13 +81,14 @@ format:
         shfmt -w $sh
     fi
 
-# Fail if C++ or shell sources are not formatted
+#----------------------------------------------------------------------
+# Fail if C++ or shell sources are not formatted.
 format-check:
     #!/usr/bin/env bash
     set -uo pipefail
     status=0
-    cpp=$(git ls-files '*.c' '*.cc' '*.cpp' '*.cxx' '*.h' '*.hpp' '*.hxx')
-    sh=$(git ls-files '*.sh' '*.bash')
+    cpp=$(git ls-files '*.c' '*.cc' '*.cpp' '*.cxx' '*.h' '*.hpp' '*.hxx' | while read -r f; do [ -e "$f" ] && printf '%s\n' "$f"; done)
+    sh=$(git ls-files '*.sh' '*.bash' | while read -r f; do [ -e "$f" ] && printf '%s\n' "$f"; done)
     if [ -n "$cpp" ]; then
         if command -v clang-format >/dev/null 2>&1; then
             clang-format --dry-run --Werror $cpp || status=1
@@ -82,22 +105,28 @@ format-check:
     fi
     exit "$status"
 
-# Run clang-tidy over project sources
-tidy preset="user" *args:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    just configure {{preset}}
-    just build {{preset}}
-    # Qt passes -mno-direct-extern-access to GCC; clang-tidy's clang rejects it, so strip it.
-    # Skip the *_autogen TUs: their generated moc code trips checks that do not apply to our source.
-    # Warnings are errors so the CI step is not a no-op when a diagnostic lands.
-    run-clang-tidy -p build/{{preset}} \
-        -removed-arg=-mno-direct-extern-access \
-        -warnings-as-errors='*' \
-        '^(?!.*(_autogen|mocs_compilation)).*\.(cpp|cc|cxx)$' \
-        {{args}}
+#----------------------------------------------------------------------
+# clang-format over a file list, as the pre-commit hook passes it.
+format-clang-staged *files:
+    clang-format -i {{ files }}
 
-# Run every available linter; missing tools and not-yet-added configs are skipped
+#----------------------------------------------------------------------
+# shfmt over a file list, as the pre-commit hook passes it.
+format-shfmt-staged *files:
+    shfmt -w {{ files }}
+
+#----------------------------------------------------------------------
+# Configure the CMake build tree (presets: user, release, system, asan).
+init preset="user":
+    cmake --preset {{ preset }}
+
+#----------------------------------------------------------------------
+# Build and install a preset.
+install preset="user": (build preset)
+    cmake --install build/{{ preset }}
+
+#----------------------------------------------------------------------
+# Run every available linter; missing tools and not-yet-added configs are skipped.
 lint:
     #!/usr/bin/env bash
     set -uo pipefail
@@ -108,89 +137,79 @@ lint:
 
     if have typos; then step typos .; else skip "typos"; fi
 
-    sh=$(git ls-files '*.sh' '*.bash')
+    sh=$(git ls-files '*.sh' '*.bash' | while read -r f; do [ -e "$f" ] && printf '%s\n' "$f"; done)
     # -x follows sourced files; -P SCRIPTDIR resolves their `# shellcheck source=` directive
     # relative to the script, not the CWD (otherwise install/uninstall trip SC1091).
     if have shellcheck && [ -n "$sh" ]; then step shellcheck -x -P SCRIPTDIR $sh; else skip "shellcheck"; fi
 
     if have yamllint; then step yamllint .; else skip "yamllint"; fi
 
-    if have editorconfig-checker; then step editorconfig-checker; else skip "editorconfig-checker"; fi
-
     exit "$status"
 
-# Report which optional tools are missing
-doctor:
-    #!/usr/bin/env bash
-    set -uo pipefail
-    missing=0
-    for tool in cmake ninja clang-format clang-tidy cog lefthook \
-                just typos shellcheck shfmt yamllint editorconfig-checker gitleaks podman gh; do
-        if command -v "$tool" >/dev/null 2>&1; then
-            printf 'ok      %s\n' "$tool"
-        else
-            printf 'MISSING %s\n' "$tool"
-            missing=1
-        fi
-    done
-    exit "$missing"
+#----------------------------------------------------------------------
+# gitleaks over the staged index, as the pre-commit hook passes it.
+lint-gitleaks-staged:
+    gitleaks protect --staged --no-banner
 
-# ---------------------------------------------------------------------------
-# Packaging & local run
-# ---------------------------------------------------------------------------
+#----------------------------------------------------------------------
+# shellcheck over a file list, as the pre-commit hook passes it.
+lint-shellcheck-staged *files:
+    shellcheck -x -P SCRIPTDIR {{ files }}
 
-# Build the KDE Store payload (prebuilt binary per architecture, in a container)
+#----------------------------------------------------------------------
+# typos over a file list, as the pre-commit hook passes it (--force-exclude keeps the _typos.toml exclusions).
+lint-typos-staged *files:
+    typos --force-exclude {{ files }}
+
+#----------------------------------------------------------------------
+# yamllint over a file list, as the pre-commit hook passes it.
+lint-yamllint-staged *files:
+    yamllint {{ files }}
+
+#----------------------------------------------------------------------
+# Build the KDE Store payload (prebuilt binary per architecture, in a container).
 package:
+    bash packaging/package.sh
+
+#----------------------------------------------------------------------
+# Extract translatable strings into po/krunner_remindme.pot.
+pot:
     #!/usr/bin/env bash
     set -euo pipefail
-    if [ ! -f packaging/package.sh ]; then
-        echo "packaging/package.sh is missing" >&2
-        exit 1
-    fi
-    exec bash packaging/package.sh
+    XGETTEXT="${XGETTEXT:-xgettext}" podir=po bash po/Messages.sh
 
-# Configure, build, reinstall and relaunch KRunner with the local runner
-reload preset="user":
-    #!/usr/bin/env bash
-    set -euo pipefail
-    cmake --preset {{preset}}
-    cmake --build --preset {{preset}}
-    cmake --install build/{{preset}}
-    bash packaging/restart-krunner.sh
-
-# Bump the version from conventional commits and tag it.
+#----------------------------------------------------------------------
+# Bump, commit, tag and push the version from conventional commits.
 release:
     cog bump --auto
 
-# Verify a commit message file, as the commit-msg hook passes it.
-commit-check file *args:
-    cog verify --file {{file}} {{args}}
+#----------------------------------------------------------------------
+# Build, install and restart KRunner with the local runner.
+reload preset="user": (install preset)
+    bash packaging/restart-krunner.sh
 
-# clang-format over a file list, as the pre-commit hook passes it.
-format-clang-staged *files:
-    clang-format -i {{files}}
+#----------------------------------------------------------------------
+# Test a built preset.
+test preset="user": (build preset)
+    ctest --preset {{ preset }}
 
-# shfmt over a file list, as the pre-commit hook passes it.
-format-shfmt-staged *files:
-    shfmt -w {{files}}
+#----------------------------------------------------------------------
+# Run clang-tidy over project sources.
+tidy preset="user" *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    just build {{ preset }}
+    # Qt passes -mno-direct-extern-access to GCC; clang-tidy's clang rejects it, so strip it.
+    # Skip the *_autogen TUs: their generated moc code trips checks that do not apply to our source.
+    # Warnings are errors so the CI step is not a no-op when a diagnostic lands.
+    run-clang-tidy -p build/{{ preset }} \
+        -removed-arg=-mno-direct-extern-access \
+        -warnings-as-errors='*' \
+        '^(?!.*(_autogen|mocs_compilation)).*\.(cpp|cc|cxx)$' \
+        {{ args }}
 
-# typos over a file list, as the pre-commit hook passes it. --force-exclude keeps the
-# _typos.toml exclusions in effect for explicitly named files (staged binaries, CHANGELOG.md).
-lint-typos-staged *files:
-    typos --force-exclude {{files}}
-
-# shellcheck over a file list, as the pre-commit hook passes it.
-lint-shellcheck-staged *files:
-    shellcheck -x -P SCRIPTDIR {{files}}
-
-# yamllint over a file list, as the pre-commit hook passes it.
-lint-yamllint-staged *files:
-    yamllint {{files}}
-
-# editorconfig-checker over a file list, as the pre-commit hook passes it.
-lint-editorconfig-staged *files:
-    editorconfig-checker {{files}}
-
-# gitleaks over the staged index, as the pre-commit hook passes it.
-lint-gitleaks-staged *files:
-    gitleaks protect --staged --no-banner
+#----------------------------------------------------------------------
+# Lint workflows with actionlint and zizmor (auditor persona).
+workflows:
+    actionlint
+    zizmor --offline --persona=auditor .github/workflows

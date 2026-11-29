@@ -14,16 +14,16 @@ source "$script_dir/preset-args.sh" "$@"
 
 manifest="build/$preset/install_manifest.txt"
 if [ ! -f "$manifest" ]; then
-    echo "no install manifest at $manifest; install a preset first (just reload)" >&2
-    exit 1
+  echo "no install manifest at $manifest; install a preset first (just reload)" >&2
+  exit 1
 fi
 
 # Remove each recorded path. Read line by line rather than word-splitting, so a path containing
 # spaces is removed whole and never split. Emptied directories are left in place.
 while IFS= read -r file; do
-    [ -n "$file" ] || continue
-    # shellcheck disable=SC2086
-    $sudo rm -f "$file"
+  [ -n "$file" ] || continue
+  # shellcheck disable=SC2086
+  $sudo rm -f "$file"
 done <"$manifest"
 
 # The engine's runtime autostart entry is not in the install manifest; drop it too, so a login

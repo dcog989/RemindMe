@@ -18,13 +18,13 @@ tag_prefix = "v"
 # build and test that exact version. Sync first so the release commit is built on the current
 # remote tip and the post-bump push is a fast-forward.
 pre_bump_hooks = [
-    "git pull --rebase --autostash origin main",
-    'sed -i -E "s/^project\(remindme VERSION [0-9.]+/project(remindme VERSION {{version}}/" CMakeLists.txt',
-    "cmake --workflow --preset user",
+  "git pull --rebase --autostash origin main",
+  'sed -i -E "s/^project\(remindme VERSION [0-9.]+/project(remindme VERSION {{version}}/" CMakeLists.txt',
+  "just check",
 ]
-# Build the store payload, push the branch and tag and open the GitHub release in one go.
-# The KDE Store upload has no CLI and stays manual.
-post_bump_hooks = ["bash packaging/release.sh"]
+# Push the branch and tag; the Release workflow builds the store payload and publishes the
+# GitHub release. The KDE Store upload has no CLI and stays manual.
+post_bump_hooks = ["git push", "git push origin v{{version}}"]
 
 [commit_types]
 feat = { changelog_title = "Features" }
