@@ -13,6 +13,8 @@
 # - Edit this header in `~/Projects/.scaffold/template/justfile.jinja` first, then the repos.
 # --- end just conventions -----------------------------------------------------------
 
+import? 'format.just'
+
 #----------------------------------------------------------------------
 # Verify the repo: lint, format check, tests, build and workflows.
 default: check
@@ -57,7 +59,7 @@ doctor:
     set -uo pipefail
     missing=0
     for tool in actionlint clang-format clang-tidy cmake cog gh gitleaks just \
-                lefthook ninja podman shellcheck shfmt typos yamllint zizmor; do
+                lefthook ninja podman shellcheck shfmt typos yamllint zizmor taplo yamlfmt; do
         if command -v "$tool" >/dev/null 2>&1; then
             printf 'ok      %s\n' "$tool"
         else
@@ -69,7 +71,7 @@ doctor:
 
 #----------------------------------------------------------------------
 # Format C++ sources and shell scripts in place.
-format:
+format: format-config
     #!/usr/bin/env bash
     set -uo pipefail
     cpp=$(git ls-files '*.c' '*.cc' '*.cpp' '*.cxx' '*.h' '*.hpp' '*.hxx' | while read -r f; do [ -e "$f" ] && printf '%s\n' "$f"; done)
@@ -83,7 +85,7 @@ format:
 
 #----------------------------------------------------------------------
 # Fail if C++ or shell sources are not formatted.
-format-check:
+format-check: format-config-check
     #!/usr/bin/env bash
     set -uo pipefail
     status=0
