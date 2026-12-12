@@ -49,7 +49,11 @@ void AlarmPresenter::presentReminders(const QList<Remindme::TimerInfo> &timers)
     // so the presenter never reports "nothing on screen" while this window is still open.
     ++m_openDialogCount;
     connect(dialog, &ReminderListDialog::cancelRequested, this, [this](const Remindme::TimerInfo &timer) {
-        m_engine.cancel(timer.id);
+        // The row is dropped whether or not the dismissal was saved; if it was not, rebuild the
+        // overview from the engine so it does not hide a timer that is still running.
+        if (!m_engine.cancel(timer.id)) {
+            m_engine.showReminders();
+        }
     });
     connect(dialog, &QObject::destroyed, this, [this]() {
         --m_openDialogCount;
@@ -88,11 +92,15 @@ void AlarmPresenter::presentDialog(const Remindme::TimerInfo &timer)
     // Count before closing the previous window: its later destruction decrements the count again,
     // so the presenter never reports "nothing on screen" while this timer still has a window.
     ++m_openDialogCount;
-    connect(dialog, &RemindmeAlarmDialog::snoozeRequested, this, [this, timer](int minutes) {
-        m_engine.snooze(timer, static_cast<qint64>(minutes) * 60 * 1000);
+    connect(dialog, &RemindmeAlarmDialog::snoozeRequested, this, [this, dialog, timer](int minutes) {
+        // Close the window only once the snooze is on disk. On a failed save the alarm stays pending,
+        // so the window must stay up (or the process would exit showing nothing for it).
+        if (m_engine.snooze(timer, static_cast<qint64>(minutes) * 60 * 1000)) {
+            dialog->accept();
+        }
     });
-    // Dismiss clears the engine entry, which is how a fired alarm is acknowledged; the dialog also
-    // emits this when an alarm window is closed (X or Esc).
+    // Dismiss goes through cancel() below, whose timerRemoved() closes the window once the
+    // acknowledgment is persisted; a failed save leaves it open.
     connect(dialog, &RemindmeAlarmDialog::dismissRequested, this, [this, timer]() {
         m_engine.cancel(timer.id);
     });

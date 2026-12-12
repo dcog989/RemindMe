@@ -132,11 +132,12 @@ RemindmeAlarmDialog::RemindmeAlarmDialog(const Remindme::TimerInfo &timer, qint6
     }
     setFixedSize(contentWidth, layout->sizeHint().height());
 
+    // The buttons only ask: closing the window is the presenter's job, once the engine has saved the
+    // snooze or the dismissal. A window that closed on a failed save would stop the alarm and leave
+    // the entry ringing again later with nothing on screen to acknowledge it.
     connect(snoozeButton, &QPushButton::clicked, this, [this, snoozeSpin]() {
         Q_EMIT snoozeRequested(snoozeSpin->value());
     });
-    connect(snoozeButton, &QPushButton::clicked, this, &QDialog::accept);
-    connect(dismissButton, &QPushButton::clicked, this, &QDialog::accept);
     connect(dismissButton, &QPushButton::clicked, this, &RemindmeAlarmDialog::dismissRequested);
     // Closing the alarm (window manager or Esc) acknowledges it too; otherwise the alarm would be
     // left pending while the process exits, and only shown again on the next activation.
