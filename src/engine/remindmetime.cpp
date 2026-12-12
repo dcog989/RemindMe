@@ -148,7 +148,9 @@ Duration parseDurationAndMessage(const QString &input)
     }
 
     if (result.valid) {
-        result.message = message;
+        // Bounded where the text enters: the state file, the KRunner rows and the alarm window all
+        // carry this string, and none of them wants a pasted document.
+        result.message = message.left(maxMessageLength);
     }
     return result;
 }

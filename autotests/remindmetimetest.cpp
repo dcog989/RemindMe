@@ -68,6 +68,15 @@ private Q_SLOTS:
         QCOMPARE(duration.message, QStringLiteral("pasta is ready!"));
     }
 
+    void testMessageLengthIsBounded()
+    {
+        // A pasted document must not land in the state file or in every KRunner row that shows it.
+        const QString longMessage(maxMessageLength * 2, QLatin1Char('x'));
+        const Duration duration = parseDurationAndMessage(QStringLiteral("5 ") + longMessage);
+        QVERIFY(duration.valid);
+        QCOMPARE(duration.message.size(), maxMessageLength);
+    }
+
     void testCaseInsensitiveUnit()
     {
         const Duration duration = parseDurationAndMessage(QStringLiteral("20S"));

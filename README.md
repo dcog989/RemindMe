@@ -1,6 +1,6 @@
 # RemindMe
 
-A timer plugin for KDE Plasma 6: create timers from KRunner with optional message. Tray icon shows active timers. List, snooze, and cancel timers from KRunner.
+A KDE Plasma 6 KRunner timer plugin: create timers with optional message; tray icon shows active timers; list, snooze, and cancel timers from KRunner.
 
 ![screenshot 1](assets/screen-1.webp)
 ![screenshot 2](assets/screen-2.webp)

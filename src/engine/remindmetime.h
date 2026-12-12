@@ -9,6 +9,10 @@ namespace Remindme
 {
 constexpr int maxDurationSeconds = 99 * 3600 + 59 * 60 + 59;
 
+// Longest reminder text kept from the query. A longer one is cut where it is parsed, so a pasted
+// document cannot bloat the state file or every KRunner row that renders the message.
+constexpr int maxMessageLength = 1000;
+
 struct Duration {
     int seconds = 0;
     QString message;
