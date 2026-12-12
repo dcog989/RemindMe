@@ -211,11 +211,15 @@ private Q_SLOTS:
 
     void testCountdownTickWaitsForTheNextChange()
     {
-        QCOMPARE(countdownTickMs(9 * 60 * 1000 + 500), 500); // next whole second
-        QCOMPARE(countdownTickMs(9 * 60 * 1000), 1000); // already on a boundary
-        QCOMPARE(countdownTickMs(10 * 60 * 1000 + 30000), 30000); // next whole minute
-        QCOMPARE(countdownTickMs(10 * 60 * 1000), 60000);
-        QCOMPARE(countdownTickMs(2 * 60 * 60 * 1000), 60000); // hours keep the minute cadence
+        // The wording floors the remaining time, so it changes one millisecond after a unit
+        // boundary, never on the boundary itself.
+        QCOMPARE(countdownTickMs(9 * 60 * 1000 + 500), 501); // next whole second
+        QCOMPARE(countdownTickMs(9 * 60 * 1000), 1); // a boundary: the change is 1 ms away
+        QCOMPARE(countdownTickMs(10 * 60 * 1000 + 30000), 30001); // next whole minute
+        // At the ten-minute threshold the next change is a second away, not a minute: returning a
+        // full minute here froze "10 minutes" for 60 s and skipped the 9-minute wording entirely.
+        QCOMPARE(countdownTickMs(10 * 60 * 1000), 1);
+        QCOMPARE(countdownTickMs(2 * 60 * 60 * 1000), 1); // an exact hour is a boundary too
         QCOMPARE(countdownTickMs(-5000), 1000); // never zero: a zero interval would spin
     }
 

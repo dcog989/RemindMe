@@ -188,11 +188,18 @@ QString formatRemainingTime(qint64 remainingMs)
 int countdownTickMs(qint64 remainingMs)
 {
     const qint64 remaining = std::max<qint64>(remainingMs, 0);
+    // Past the deadline nothing changes again until the alarm takes the row away, so poll at the
+    // second cadence rather than spin on a zero delay.
+    if (remaining == 0) {
+        return static_cast<int>(countdownSecondMs);
+    }
     const qint64 unitMs = remaining >= countdownSecondsShownBelowMs ? countdownMinuteMs : countdownSecondMs;
-    // Land on the moment the displayed unit changes rather than on a cadence started at open, so
-    // the text never skips or repeats a value when a tick runs late.
-    const qint64 untilChange = remaining % unitMs;
-    return static_cast<int>(untilChange > 0 ? untilChange : unitMs);
+    // Land on the moment the displayed text changes rather than on a cadence started at open, so
+    // the text never skips or repeats a value when a tick runs late. The wording floors the
+    // remaining time, so it changes 1 ms after the unit boundary; a tick on the boundary itself
+    // would show the old value and then wait a whole unit (a minute of "10 minutes" at the
+    // ten-minute threshold).
+    return static_cast<int>(remaining % unitMs + 1);
 }
 
 } // namespace Remindme
