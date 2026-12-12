@@ -1,0 +1,162 @@
+# Korean translation of RemindMe.
+# Unreviewed draft: needs a native speaker before release.
+msgid ""
+msgstr ""
+"Project-Id-Version: krunner-remindme\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 23:04+0000\n"
+"PO-Revision-Date: 2026-12-12 23:04+0000\n"
+"Last-Translator: Unreviewed draft\n"
+"Language-Team: Korean\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "today"
+msgstr "오늘"
+
+msgid "yesterday"
+msgstr "어제"
+
+msgid ""
+"The timer was due %1 at %2.\n"
+"It is %3 overdue."
+msgstr ""
+"타이머는 %1 %2에 만료될 예정이었습니다.\n"
+"%3 지났습니다."
+
+msgid "RemindMe timer finished"
+msgstr "RemindMe 타이머 종료됨"
+
+msgid " min"
+msgstr " 분"
+
+msgid "Snooze"
+msgstr "다시 알림"
+
+msgid "Dismiss"
+msgstr "닫기"
+
+msgid "Timer finished"
+msgstr "타이머 종료됨"
+
+msgid "Your timer has finished"
+msgstr "타이머가 종료되었습니다"
+
+msgid "RemindMe Timer"
+msgstr "RemindMe 타이머"
+
+msgid "Start, list and cancel timers"
+msgstr "타이머 시작, 나열 및 취소"
+
+msgid "RemindMe active timers"
+msgstr "RemindMe 활성 타이머"
+
+msgid "No active timers."
+msgstr "활성 타이머가 없습니다."
+
+msgid "%1 remaining."
+msgstr "%1 남음."
+
+msgid "Due %1."
+msgstr "만료 %1."
+
+msgid "No description"
+msgstr "설명 없음"
+
+msgid "Cancel timer"
+msgstr "타이머 취소"
+
+msgid "Today at %1"
+msgstr "오늘 %1"
+
+msgid "today at %1"
+msgstr "오늘 %1"
+
+msgid "Tomorrow at %1"
+msgstr "내일 %1"
+
+msgid "tomorrow at %1"
+msgstr "내일 %1"
+
+msgid "%1 at %2"
+msgstr "%1 %2"
+
+msgid "Next reminder: %1"
+msgstr "다음 알림: %1"
+
+msgid "Create and manage timers."
+msgstr "타이머를 만들고 관리합니다."
+
+msgid "List timers"
+msgstr "타이머 나열"
+
+msgid "Cancel timers with given id"
+msgstr "지정한 ID의 타이머 취소"
+
+msgid "Cancel all timers matching given message"
+msgstr "지정한 메시지와 일치하는 모든 타이머 취소"
+
+msgid "Invalid: %1"
+msgstr "잘못됨: %1"
+
+msgid "Use e.g. 5, 20s, 4h, or 1:30 (min:s)"
+msgstr "예: 5, 20s, 4h, 1:30 (분:초)"
+
+msgid "Too many timers"
+msgstr "타이머가 너무 많습니다"
+
+msgid "Cancel or dismiss one first"
+msgstr "먼저 하나를 취소하거나 닫으세요"
+
+msgid "Set timer for %1"
+msgstr "%1에 타이머 설정"
+
+msgid "Reminder %1"
+msgstr "알림 %1"
+
+msgid "Use %1 with a duration to start one"
+msgstr "%1과 기간을 사용하여 시작"
+
+msgid "No timers"
+msgstr "타이머 없음"
+
+msgid "There are no timers to cancel"
+msgstr "취소할 타이머가 없습니다"
+
+msgid "Cancel timer #%1"
+msgstr "타이머 #%1 취소"
+
+msgid "No timer with id %1"
+msgstr "ID %1인 타이머가 없습니다"
+
+msgid "Use %1 list to see timers"
+msgstr "%1 list로 타이머 보기"
+
+msgid "No timer matching \"%1\""
+msgstr "\"%1\"과 일치하는 타이머 없음"
+
+msgid "Cancel all timers matching \"%1\""
+msgstr "\"%1\"과 일치하는 모든 타이머 취소"
+
+msgid "Cancel this timer"
+msgstr "이 타이머 취소"
+
+msgid "Alarm ringing — select to dismiss"
+msgstr "알람이 울리는 중 — 선택하여 닫기"
+
+msgid "#%1 %2"
+msgstr "#%1 %2"
+
+msgid "Ringing: #%1"
+msgstr "울리는 중: #%1"
+
+msgid "RemindMe"
+msgstr "RemindMe"
+
+msgid "Timer reminders"
+msgstr "타이머 알림"
+
+msgid "Sound played when a remindme timer expires"
+msgstr "RemindMe 타이머가 만료될 때 재생되는 소리"

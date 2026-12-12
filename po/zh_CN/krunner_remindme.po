@@ -1,0 +1,162 @@
+# Simplified Chinese translation of RemindMe.
+# Unreviewed draft: needs a native speaker before release.
+msgid ""
+msgstr ""
+"Project-Id-Version: krunner-remindme\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 23:04+0000\n"
+"PO-Revision-Date: 2026-12-12 23:04+0000\n"
+"Last-Translator: Unreviewed draft\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "today"
+msgstr "今天"
+
+msgid "yesterday"
+msgstr "昨天"
+
+msgid ""
+"The timer was due %1 at %2.\n"
+"It is %3 overdue."
+msgstr ""
+"计时器原定于 %1 %2 到期。\n"
+"已逾期 %3。"
+
+msgid "RemindMe timer finished"
+msgstr "RemindMe 计时器已结束"
+
+msgid " min"
+msgstr " 分钟"
+
+msgid "Snooze"
+msgstr "稍后提醒"
+
+msgid "Dismiss"
+msgstr "忽略"
+
+msgid "Timer finished"
+msgstr "计时器已结束"
+
+msgid "Your timer has finished"
+msgstr "您的计时器已结束"
+
+msgid "RemindMe Timer"
+msgstr "RemindMe 计时器"
+
+msgid "Start, list and cancel timers"
+msgstr "启动、列出和取消计时器"
+
+msgid "RemindMe active timers"
+msgstr "RemindMe 活动计时器"
+
+msgid "No active timers."
+msgstr "没有活动计时器。"
+
+msgid "%1 remaining."
+msgstr "剩余 %1。"
+
+msgid "Due %1."
+msgstr "到期 %1。"
+
+msgid "No description"
+msgstr "无描述"
+
+msgid "Cancel timer"
+msgstr "取消计时器"
+
+msgid "Today at %1"
+msgstr "今天 %1"
+
+msgid "today at %1"
+msgstr "今天 %1"
+
+msgid "Tomorrow at %1"
+msgstr "明天 %1"
+
+msgid "tomorrow at %1"
+msgstr "明天 %1"
+
+msgid "%1 at %2"
+msgstr "%1 %2"
+
+msgid "Next reminder: %1"
+msgstr "下一个提醒：%1"
+
+msgid "Create and manage timers."
+msgstr "创建和管理计时器。"
+
+msgid "List timers"
+msgstr "列出计时器"
+
+msgid "Cancel timers with given id"
+msgstr "取消指定 ID 的计时器"
+
+msgid "Cancel all timers matching given message"
+msgstr "取消所有匹配指定消息的计时器"
+
+msgid "Invalid: %1"
+msgstr "无效：%1"
+
+msgid "Use e.g. 5, 20s, 4h, or 1:30 (min:s)"
+msgstr "例如使用 5、20s、4h 或 1:30 (分:秒)"
+
+msgid "Too many timers"
+msgstr "计时器过多"
+
+msgid "Cancel or dismiss one first"
+msgstr "请先取消或忽略一个"
+
+msgid "Set timer for %1"
+msgstr "为 %1 设置计时器"
+
+msgid "Reminder %1"
+msgstr "提醒 %1"
+
+msgid "Use %1 with a duration to start one"
+msgstr "使用带时长的 %1 来启动一个"
+
+msgid "No timers"
+msgstr "没有计时器"
+
+msgid "There are no timers to cancel"
+msgstr "没有可取消的计时器"
+
+msgid "Cancel timer #%1"
+msgstr "取消计时器 #%1"
+
+msgid "No timer with id %1"
+msgstr "没有 ID 为 %1 的计时器"
+
+msgid "Use %1 list to see timers"
+msgstr "使用 %1 list 查看计时器"
+
+msgid "No timer matching \"%1\""
+msgstr "没有匹配“%1”的计时器"
+
+msgid "Cancel all timers matching \"%1\""
+msgstr "取消所有匹配“%1”的计时器"
+
+msgid "Cancel this timer"
+msgstr "取消此计时器"
+
+msgid "Alarm ringing — select to dismiss"
+msgstr "闹钟正在响 — 选择以忽略"
+
+msgid "#%1 %2"
+msgstr "#%1 %2"
+
+msgid "Ringing: #%1"
+msgstr "正在响：#%1"
+
+msgid "RemindMe"
+msgstr "RemindMe"
+
+msgid "Timer reminders"
+msgstr "计时器提醒"
+
+msgid "Sound played when a remindme timer expires"
+msgstr "RemindMe 计时器到期时播放的声音"

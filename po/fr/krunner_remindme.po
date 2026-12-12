@@ -1,0 +1,162 @@
+# French translation of RemindMe.
+# Unreviewed draft: needs a native speaker before release.
+msgid ""
+msgstr ""
+"Project-Id-Version: krunner-remindme\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 23:04+0000\n"
+"PO-Revision-Date: 2026-12-12 23:04+0000\n"
+"Last-Translator: Unreviewed draft\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "today"
+msgstr "aujourd'hui"
+
+msgid "yesterday"
+msgstr "hier"
+
+msgid ""
+"The timer was due %1 at %2.\n"
+"It is %3 overdue."
+msgstr ""
+"Le minuteur devait se déclencher %1 à %2.\n"
+"Il est en retard de %3."
+
+msgid "RemindMe timer finished"
+msgstr "Minuteur RemindMe terminé"
+
+msgid " min"
+msgstr " min"
+
+msgid "Snooze"
+msgstr "Répéter"
+
+msgid "Dismiss"
+msgstr "Ignorer"
+
+msgid "Timer finished"
+msgstr "Minuteur terminé"
+
+msgid "Your timer has finished"
+msgstr "Votre minuteur est terminé"
+
+msgid "RemindMe Timer"
+msgstr "Minuteur RemindMe"
+
+msgid "Start, list and cancel timers"
+msgstr "Démarrer, lister et annuler des minuteurs"
+
+msgid "RemindMe active timers"
+msgstr "Minuteurs actifs RemindMe"
+
+msgid "No active timers."
+msgstr "Aucun minuteur actif."
+
+msgid "%1 remaining."
+msgstr "Il reste %1."
+
+msgid "Due %1."
+msgstr "Prévu %1."
+
+msgid "No description"
+msgstr "Aucune description"
+
+msgid "Cancel timer"
+msgstr "Annuler le minuteur"
+
+msgid "Today at %1"
+msgstr "Aujourd'hui à %1"
+
+msgid "today at %1"
+msgstr "aujourd'hui à %1"
+
+msgid "Tomorrow at %1"
+msgstr "Demain à %1"
+
+msgid "tomorrow at %1"
+msgstr "demain à %1"
+
+msgid "%1 at %2"
+msgstr "%1 à %2"
+
+msgid "Next reminder: %1"
+msgstr "Prochain rappel : %1"
+
+msgid "Create and manage timers."
+msgstr "Créer et gérer des minuteurs."
+
+msgid "List timers"
+msgstr "Lister les minuteurs"
+
+msgid "Cancel timers with given id"
+msgstr "Annuler les minuteurs avec l'identifiant indiqué"
+
+msgid "Cancel all timers matching given message"
+msgstr "Annuler tous les minuteurs correspondant au message indiqué"
+
+msgid "Invalid: %1"
+msgstr "Non valide : %1"
+
+msgid "Use e.g. 5, 20s, 4h, or 1:30 (min:s)"
+msgstr "Utilisez par ex. 5, 20s, 4h ou 1:30 (min:s)"
+
+msgid "Too many timers"
+msgstr "Trop de minuteurs"
+
+msgid "Cancel or dismiss one first"
+msgstr "Annulez ou ignorez-en un d'abord"
+
+msgid "Set timer for %1"
+msgstr "Définir un minuteur pour %1"
+
+msgid "Reminder %1"
+msgstr "Rappel %1"
+
+msgid "Use %1 with a duration to start one"
+msgstr "Utilisez %1 avec une durée pour en démarrer un"
+
+msgid "No timers"
+msgstr "Aucun minuteur"
+
+msgid "There are no timers to cancel"
+msgstr "Il n'y a aucun minuteur à annuler"
+
+msgid "Cancel timer #%1"
+msgstr "Annuler le minuteur n°%1"
+
+msgid "No timer with id %1"
+msgstr "Aucun minuteur avec l'identifiant %1"
+
+msgid "Use %1 list to see timers"
+msgstr "Utilisez %1 list pour voir les minuteurs"
+
+msgid "No timer matching \"%1\""
+msgstr "Aucun minuteur ne correspond à « %1 »"
+
+msgid "Cancel all timers matching \"%1\""
+msgstr "Annuler tous les minuteurs correspondant à « %1 »"
+
+msgid "Cancel this timer"
+msgstr "Annuler ce minuteur"
+
+msgid "Alarm ringing — select to dismiss"
+msgstr "Alarme en cours : sélectionnez pour ignorer"
+
+msgid "#%1 %2"
+msgstr "#%1 %2"
+
+msgid "Ringing: #%1"
+msgstr "Sonnerie : n°%1"
+
+msgid "RemindMe"
+msgstr "RemindMe"
+
+msgid "Timer reminders"
+msgstr "Rappels de minuteur"
+
+msgid "Sound played when a remindme timer expires"
+msgstr "Son joué lorsque le minuteur RemindMe se termine"

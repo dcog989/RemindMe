@@ -2,5 +2,7 @@
 # typos configuration. CHANGELOG.md is generated from commit history by cocogitto and
 # embeds short commit hashes, which the spell checker reads as words (e.g. "ba").
 # assets/ holds screenshots; their compressed bytes look like words to the checker.
+# po/<lang>/ holds translations, which are not English text (German "ist", "Alle", ...);
+# checking them only produces false positives.
 [files]
-extend-exclude = ["CHANGELOG.md", "assets/"]
+extend-exclude = ["CHANGELOG.md", "assets/", "po/*/"]

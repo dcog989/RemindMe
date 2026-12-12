@@ -1,0 +1,162 @@
+# Turkish translation of RemindMe.
+# Unreviewed draft: needs a native speaker before release.
+msgid ""
+msgstr ""
+"Project-Id-Version: krunner-remindme\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 23:04+0000\n"
+"PO-Revision-Date: 2026-12-12 23:04+0000\n"
+"Last-Translator: Unreviewed draft\n"
+"Language-Team: Turkish\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "today"
+msgstr "bugün"
+
+msgid "yesterday"
+msgstr "dün"
+
+msgid ""
+"The timer was due %1 at %2.\n"
+"It is %3 overdue."
+msgstr ""
+"Zamanlayıcının %1 saat %2'de dolması gerekiyordu.\n"
+"%3 gecikti."
+
+msgid "RemindMe timer finished"
+msgstr "RemindMe zamanlayıcısı doldu"
+
+msgid " min"
+msgstr " dk"
+
+msgid "Snooze"
+msgstr "Ertele"
+
+msgid "Dismiss"
+msgstr "Kapat"
+
+msgid "Timer finished"
+msgstr "Zamanlayıcı doldu"
+
+msgid "Your timer has finished"
+msgstr "Zamanlayıcınız doldu"
+
+msgid "RemindMe Timer"
+msgstr "RemindMe Zamanlayıcısı"
+
+msgid "Start, list and cancel timers"
+msgstr "Zamanlayıcıları başlat, listele ve iptal et"
+
+msgid "RemindMe active timers"
+msgstr "RemindMe etkin zamanlayıcıları"
+
+msgid "No active timers."
+msgstr "Etkin zamanlayıcı yok."
+
+msgid "%1 remaining."
+msgstr "%1 kaldı."
+
+msgid "Due %1."
+msgstr "Bitiş %1."
+
+msgid "No description"
+msgstr "Açıklama yok"
+
+msgid "Cancel timer"
+msgstr "Zamanlayıcıyı iptal et"
+
+msgid "Today at %1"
+msgstr "Bugün saat %1"
+
+msgid "today at %1"
+msgstr "bugün saat %1"
+
+msgid "Tomorrow at %1"
+msgstr "Yarın saat %1"
+
+msgid "tomorrow at %1"
+msgstr "yarın saat %1"
+
+msgid "%1 at %2"
+msgstr "%1 saat %2"
+
+msgid "Next reminder: %1"
+msgstr "Sonraki hatırlatıcı: %1"
+
+msgid "Create and manage timers."
+msgstr "Zamanlayıcı oluşturun ve yönetin."
+
+msgid "List timers"
+msgstr "Zamanlayıcıları listele"
+
+msgid "Cancel timers with given id"
+msgstr "Belirtilen kimliğe sahip zamanlayıcıları iptal et"
+
+msgid "Cancel all timers matching given message"
+msgstr "Belirtilen mesajla eşleşen tüm zamanlayıcıları iptal et"
+
+msgid "Invalid: %1"
+msgstr "Geçersiz: %1"
+
+msgid "Use e.g. 5, 20s, 4h, or 1:30 (min:s)"
+msgstr "Örn. 5, 20s, 4h veya 1:30 (dk:sn) kullanın"
+
+msgid "Too many timers"
+msgstr "Çok fazla zamanlayıcı"
+
+msgid "Cancel or dismiss one first"
+msgstr "Önce birini iptal edin veya kapatın"
+
+msgid "Set timer for %1"
+msgstr "%1 için zamanlayıcı ayarla"
+
+msgid "Reminder %1"
+msgstr "Hatırlatıcı %1"
+
+msgid "Use %1 with a duration to start one"
+msgstr "Birini başlatmak için %1 ile süre kullanın"
+
+msgid "No timers"
+msgstr "Zamanlayıcı yok"
+
+msgid "There are no timers to cancel"
+msgstr "İptal edilecek zamanlayıcı yok"
+
+msgid "Cancel timer #%1"
+msgstr "Zamanlayıcı #%1'i iptal et"
+
+msgid "No timer with id %1"
+msgstr "%1 kimliğine sahip zamanlayıcı yok"
+
+msgid "Use %1 list to see timers"
+msgstr "Zamanlayıcıları görmek için %1 list kullanın"
+
+msgid "No timer matching \"%1\""
+msgstr "\"%1\" ile eşleşen zamanlayıcı yok"
+
+msgid "Cancel all timers matching \"%1\""
+msgstr "\"%1\" ile eşleşen tüm zamanlayıcıları iptal et"
+
+msgid "Cancel this timer"
+msgstr "Bu zamanlayıcıyı iptal et"
+
+msgid "Alarm ringing — select to dismiss"
+msgstr "Alarm çalıyor — kapatmak için seçin"
+
+msgid "#%1 %2"
+msgstr "#%1 %2"
+
+msgid "Ringing: #%1"
+msgstr "Çalıyor: #%1"
+
+msgid "RemindMe"
+msgstr "RemindMe"
+
+msgid "Timer reminders"
+msgstr "Zamanlayıcı hatırlatıcıları"
+
+msgid "Sound played when a remindme timer expires"
+msgstr "Bir RemindMe zamanlayıcısı dolduğunda çalınan ses"

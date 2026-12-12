@@ -1,0 +1,162 @@
+# Dutch translation of RemindMe.
+# Unreviewed draft: needs a native speaker before release.
+msgid ""
+msgstr ""
+"Project-Id-Version: krunner-remindme\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 23:04+0000\n"
+"PO-Revision-Date: 2026-12-12 23:04+0000\n"
+"Last-Translator: Unreviewed draft\n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "today"
+msgstr "vandaag"
+
+msgid "yesterday"
+msgstr "gisteren"
+
+msgid ""
+"The timer was due %1 at %2.\n"
+"It is %3 overdue."
+msgstr ""
+"De timer zou %1 om %2 aflopen.\n"
+"Hij is %3 te laat."
+
+msgid "RemindMe timer finished"
+msgstr "RemindMe-timer afgelopen"
+
+msgid " min"
+msgstr " min"
+
+msgid "Snooze"
+msgstr "Uitstellen"
+
+msgid "Dismiss"
+msgstr "Sluiten"
+
+msgid "Timer finished"
+msgstr "Timer afgelopen"
+
+msgid "Your timer has finished"
+msgstr "Je timer is afgelopen"
+
+msgid "RemindMe Timer"
+msgstr "RemindMe-timer"
+
+msgid "Start, list and cancel timers"
+msgstr "Timers starten, tonen en annuleren"
+
+msgid "RemindMe active timers"
+msgstr "Actieve RemindMe-timers"
+
+msgid "No active timers."
+msgstr "Geen actieve timers."
+
+msgid "%1 remaining."
+msgstr "Nog %1."
+
+msgid "Due %1."
+msgstr "Afloop %1."
+
+msgid "No description"
+msgstr "Geen beschrijving"
+
+msgid "Cancel timer"
+msgstr "Timer annuleren"
+
+msgid "Today at %1"
+msgstr "Vandaag om %1"
+
+msgid "today at %1"
+msgstr "vandaag om %1"
+
+msgid "Tomorrow at %1"
+msgstr "Morgen om %1"
+
+msgid "tomorrow at %1"
+msgstr "morgen om %1"
+
+msgid "%1 at %2"
+msgstr "%1 om %2"
+
+msgid "Next reminder: %1"
+msgstr "Volgende herinnering: %1"
+
+msgid "Create and manage timers."
+msgstr "Timers aanmaken en beheren."
+
+msgid "List timers"
+msgstr "Timers tonen"
+
+msgid "Cancel timers with given id"
+msgstr "Timers met het opgegeven id annuleren"
+
+msgid "Cancel all timers matching given message"
+msgstr "Alle timers met het opgegeven bericht annuleren"
+
+msgid "Invalid: %1"
+msgstr "Ongeldig: %1"
+
+msgid "Use e.g. 5, 20s, 4h, or 1:30 (min:s)"
+msgstr "Gebruik bijvoorbeeld 5, 20s, 4h of 1:30 (min:s)"
+
+msgid "Too many timers"
+msgstr "Te veel timers"
+
+msgid "Cancel or dismiss one first"
+msgstr "Annuleer of sluit er eerst een"
+
+msgid "Set timer for %1"
+msgstr "Timer instellen voor %1"
+
+msgid "Reminder %1"
+msgstr "Herinnering %1"
+
+msgid "Use %1 with a duration to start one"
+msgstr "Gebruik %1 met een duur om er een te starten"
+
+msgid "No timers"
+msgstr "Geen timers"
+
+msgid "There are no timers to cancel"
+msgstr "Er zijn geen timers om te annuleren"
+
+msgid "Cancel timer #%1"
+msgstr "Timer #%1 annuleren"
+
+msgid "No timer with id %1"
+msgstr "Geen timer met id %1"
+
+msgid "Use %1 list to see timers"
+msgstr "Gebruik %1 list om timers te zien"
+
+msgid "No timer matching \"%1\""
+msgstr "Geen timer die overeenkomt met ‘%1’"
+
+msgid "Cancel all timers matching \"%1\""
+msgstr "Alle timers annuleren die overeenkomen met ‘%1’"
+
+msgid "Cancel this timer"
+msgstr "Deze timer annuleren"
+
+msgid "Alarm ringing — select to dismiss"
+msgstr "Alarm gaat af — selecteer om te sluiten"
+
+msgid "#%1 %2"
+msgstr "#%1 %2"
+
+msgid "Ringing: #%1"
+msgstr "Gaat af: #%1"
+
+msgid "RemindMe"
+msgstr "RemindMe"
+
+msgid "Timer reminders"
+msgstr "Timerherinneringen"
+
+msgid "Sound played when a remindme timer expires"
+msgstr "Geluid dat wordt afgespeeld wanneer een RemindMe-timer afloopt"

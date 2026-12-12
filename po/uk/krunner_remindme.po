@@ -1,0 +1,162 @@
+# Ukrainian translation of RemindMe.
+# Unreviewed draft: needs a native speaker before release.
+msgid ""
+msgstr ""
+"Project-Id-Version: krunner-remindme\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 23:04+0000\n"
+"PO-Revision-Date: 2026-12-12 23:04+0000\n"
+"Last-Translator: Unreviewed draft\n"
+"Language-Team: Ukrainian\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "today"
+msgstr "сьогодні"
+
+msgid "yesterday"
+msgstr "вчора"
+
+msgid ""
+"The timer was due %1 at %2.\n"
+"It is %3 overdue."
+msgstr ""
+"Таймер мав спрацювати %1 о %2.\n"
+"Він прострочений на %3."
+
+msgid "RemindMe timer finished"
+msgstr "Таймер RemindMe завершено"
+
+msgid " min"
+msgstr " хв"
+
+msgid "Snooze"
+msgstr "Відкласти"
+
+msgid "Dismiss"
+msgstr "Закрити"
+
+msgid "Timer finished"
+msgstr "Таймер завершено"
+
+msgid "Your timer has finished"
+msgstr "Ваш таймер завершився"
+
+msgid "RemindMe Timer"
+msgstr "Таймер RemindMe"
+
+msgid "Start, list and cancel timers"
+msgstr "Запускати, показувати та скасовувати таймери"
+
+msgid "RemindMe active timers"
+msgstr "Активні таймери RemindMe"
+
+msgid "No active timers."
+msgstr "Немає активних таймерів."
+
+msgid "%1 remaining."
+msgstr "Залишилося %1."
+
+msgid "Due %1."
+msgstr "Термін %1."
+
+msgid "No description"
+msgstr "Без опису"
+
+msgid "Cancel timer"
+msgstr "Скасувати таймер"
+
+msgid "Today at %1"
+msgstr "Сьогодні о %1"
+
+msgid "today at %1"
+msgstr "сьогодні о %1"
+
+msgid "Tomorrow at %1"
+msgstr "Завтра о %1"
+
+msgid "tomorrow at %1"
+msgstr "завтра о %1"
+
+msgid "%1 at %2"
+msgstr "%1 о %2"
+
+msgid "Next reminder: %1"
+msgstr "Наступне нагадування: %1"
+
+msgid "Create and manage timers."
+msgstr "Створення та керування таймерами."
+
+msgid "List timers"
+msgstr "Показати таймери"
+
+msgid "Cancel timers with given id"
+msgstr "Скасувати таймери із заданим ідентифікатором"
+
+msgid "Cancel all timers matching given message"
+msgstr "Скасувати всі таймери, що відповідають заданому повідомленню"
+
+msgid "Invalid: %1"
+msgstr "Неприпустимо: %1"
+
+msgid "Use e.g. 5, 20s, 4h, or 1:30 (min:s)"
+msgstr "Використовуйте, напр., 5, 20s, 4h або 1:30 (хв:с)"
+
+msgid "Too many timers"
+msgstr "Забагато таймерів"
+
+msgid "Cancel or dismiss one first"
+msgstr "Спочатку скасуйте або закрийте один"
+
+msgid "Set timer for %1"
+msgstr "Встановити таймер на %1"
+
+msgid "Reminder %1"
+msgstr "Нагадування %1"
+
+msgid "Use %1 with a duration to start one"
+msgstr "Використайте %1 із тривалістю, щоб запустити таймер"
+
+msgid "No timers"
+msgstr "Немає таймерів"
+
+msgid "There are no timers to cancel"
+msgstr "Немає таймерів для скасування"
+
+msgid "Cancel timer #%1"
+msgstr "Скасувати таймер #%1"
+
+msgid "No timer with id %1"
+msgstr "Немає таймера з ідентифікатором %1"
+
+msgid "Use %1 list to see timers"
+msgstr "Використайте %1 list, щоб побачити таймери"
+
+msgid "No timer matching \"%1\""
+msgstr "Немає таймера, що відповідає «%1»"
+
+msgid "Cancel all timers matching \"%1\""
+msgstr "Скасувати всі таймери, що відповідають «%1»"
+
+msgid "Cancel this timer"
+msgstr "Скасувати цей таймер"
+
+msgid "Alarm ringing — select to dismiss"
+msgstr "Лунає сигнал — виберіть, щоб закрити"
+
+msgid "#%1 %2"
+msgstr "#%1 %2"
+
+msgid "Ringing: #%1"
+msgstr "Лунає: #%1"
+
+msgid "RemindMe"
+msgstr "RemindMe"
+
+msgid "Timer reminders"
+msgstr "Нагадування таймера"
+
+msgid "Sound played when a remindme timer expires"
+msgstr "Звук, що відтворюється після завершення таймера RemindMe"
