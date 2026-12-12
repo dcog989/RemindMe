@@ -35,7 +35,10 @@ private Q_SLOTS:
         }
     }
 
-    void testFiresWhenDeadlineReached()
+    // The wall-clock sweep is what recovers from suspend: the single-shot timer counts monotonic
+    // time and pauses with the machine. An hour of monotonic wait cannot elapse inside the test,
+    // so only the 500 ms sweep can deliver this wake.
+    void testSweepCatchesDeadlineCrossedWhileAsleep()
     {
         fakeNow = static_cast<qint64>(1ULL << 40U);
         QTimerDeadlineScheduler scheduler([this]() {
@@ -43,8 +46,8 @@ private Q_SLOTS:
         });
         QSignalSpy spy(&scheduler, &DeadlineScheduler::deadlineReached);
 
-        scheduler.setNextDeadline(fakeNow + 1000);
-        fakeNow += 2000; // the deadline is crossed, as after a resume
+        scheduler.setNextDeadline(fakeNow + 60 * 60 * 1000);
+        fakeNow += 2 * 60 * 60 * 1000; // the deadline is crossed, as after a resume
         QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 5000);
 
         // The deadline is spent: the scheduler must not wake again unless re-armed.
