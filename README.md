@@ -1,6 +1,6 @@
 # RemindMe
 
-A timer plugin for KDE Plasma 6 to create, list, and cancel timers from KRunner with optional message and snooze.
+A timer plugin for KDE Plasma 6: create timers from KRunner with optional message. Tray icon shows active timers. List, snooze, and cancel timers from KRunner.
 
 ![screenshot 1](assets/screen-1.webp)
 ![screenshot 2](assets/screen-2.webp)
@@ -30,7 +30,7 @@ krunner-plugininstaller install ~/.local/share/krunner-sources/remindme-<version
 pkill -f '[k]runner-remindme'; systemctl --user restart plasma-krunner.service
 ```
 
-Keep the extracted directory: the D-Bus service runs the launcher inside it. Pass the exact version path, not a glob; `krunner-plugininstaller` takes one path.
+Don't delete the folder after installing. KRunner starts RemindMe from it.
 
 ### Uninstall
 
@@ -50,13 +50,11 @@ Trigger words: `remindme` or `rme`.
 | Cancel by message     | `rme cancel meeting`  |
 | List timers to cancel | `rme cancel`          |
 
-A ringing alarm that has not been snoozed or dismissed yet is listed by `rme list` and `rme cancel`, so it can be acknowledged from KRunner without finding its window.
+A ringing alarm can be listed by `rme list` and `rme cancel`.
 
-Snooze re-arms the alarm after the minutes shown in its spin box (default 1, up to 1440).
+Snooze the alarm for 1 minute default or increase with spinner.
 
-Selecting a listed timer opens one *Reminders* window with every active timer, each row with its due time and a *Cancel timer* button.
-
-While any timer waits, a tray icon appears too: clicking it opens the same *Reminders* window, and its tooltip shows when the next reminder is due.
+Active alarms can be viewed from the tray icon, either click to open *Active timers* window or hover for tooltip.
 
 | Input          | Meaning                             |
 | -------------- | ----------------------------------- |

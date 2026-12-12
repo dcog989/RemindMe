@@ -40,7 +40,9 @@ void AlarmPresenter::presentReminders(const QList<Remindme::TimerInfo> &timers)
     }
 
     // One window lists every waiting timer; a new request replaces it so it never shows a stale set.
-    auto *dialog = new ReminderListDialog(timers);
+    auto *dialog = new ReminderListDialog(timers, [this]() {
+        return m_engine.nowMs();
+    });
     const QPointer<ReminderListDialog> previous = m_reminders;
     m_reminders = dialog;
     // Count before closing the previous window: its later destruction decrements the count again,

@@ -1,6 +1,7 @@
 #include "remindmetrayicon.h"
 #include "remindmeengine.h"
 #include "remindmetime.h"
+#include "testdeadlinescheduler.h"
 
 #include <QDateTime>
 #include <QSystemTrayIcon>
@@ -46,7 +47,12 @@ private Q_SLOTS:
     {
         QTemporaryDir tempDir;
         QVERIFY(tempDir.isValid());
-        RemindmeEngine engine(nullptr, tempDir.filePath(QStringLiteral("timers.json")));
+        // A fake clock keeps the countdown text exact instead of racing the test's own runtime.
+        qint64 fakeNow = 0;
+        TestDeadlineScheduler scheduler([&fakeNow]() {
+            return fakeNow;
+        });
+        RemindmeEngine engine(nullptr, tempDir.filePath(QStringLiteral("timers.json")), &scheduler);
         RemindmeTrayIcon tray(engine);
         auto *icon = tray.findChild<QSystemTrayIcon *>();
         QVERIFY(icon);
@@ -56,10 +62,12 @@ private Q_SLOTS:
         QVERIFY(first.has_value());
         QVERIFY(second.has_value());
         QVERIFY(icon->toolTip().contains(formattedDeadline(*first)));
+        QVERIFY(icon->toolTip().contains(Remindme::formatRemainingTime(first->deadline - fakeNow)));
 
         // Removing the soonest timer must move the tooltip to the one still waiting.
         QVERIFY(engine.cancel(first->id));
         QVERIFY(icon->toolTip().contains(formattedDeadline(*second)));
+        QVERIFY(icon->toolTip().contains(Remindme::formatRemainingTime(second->deadline - fakeNow)));
     }
 };
 

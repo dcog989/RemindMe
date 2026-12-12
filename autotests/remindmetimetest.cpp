@@ -190,6 +190,26 @@ private Q_SLOTS:
         QVERIFY(laterText.endsWith(timeText));
     }
 
+    void testRemainingTimeDropsSecondsFromTenMinutes()
+    {
+        // From ten minutes up a sub-minute difference does not change the text: no seconds shown.
+        QCOMPARE(formatRemainingTime(10 * 60 * 1000 + 30 * 1000), formatRemainingTime(10 * 60 * 1000 + 59 * 1000));
+        // Below ten minutes every second counts.
+        QVERIFY(formatRemainingTime(10 * 60 * 1000 - 1000) != formatRemainingTime(10 * 60 * 1000 - 2000));
+        // A passed deadline reads as zero, never as a negative countdown.
+        QCOMPARE(formatRemainingTime(-5000), formatRemainingTime(0));
+    }
+
+    void testCountdownTickWaitsForTheNextChange()
+    {
+        QCOMPARE(countdownTickMs(9 * 60 * 1000 + 500), 500); // next whole second
+        QCOMPARE(countdownTickMs(9 * 60 * 1000), 1000); // already on a boundary
+        QCOMPARE(countdownTickMs(10 * 60 * 1000 + 30000), 30000); // next whole minute
+        QCOMPARE(countdownTickMs(10 * 60 * 1000), 60000);
+        QCOMPARE(countdownTickMs(2 * 60 * 60 * 1000), 60000); // hours keep the minute cadence
+        QCOMPARE(countdownTickMs(-5000), 1000); // never zero: a zero interval would spin
+    }
+
     void testZeroIsInvalid()
     {
         QVERIFY(!parseDurationAndMessage(QStringLiteral("0")).valid);

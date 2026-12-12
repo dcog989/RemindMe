@@ -5,22 +5,29 @@
 #include <QFrame>
 #include <QGuiApplication>
 #include <QHBoxLayout>
+#include <QHideEvent>
 #include <QLabel>
 #include <QPalette>
 #include <QPushButton>
 #include <QScreen>
 #include <QScrollArea>
+#include <QShowEvent>
 #include <QVBoxLayout>
 
 #include <KLocalizedString>
+
+#include <algorithm>
+#include <limits>
+#include <utility>
 
 #include "remindmealarmdialog.h"
 #include "remindmeengine.h"
 #include "remindmetime.h"
 
-ReminderListDialog::ReminderListDialog(const QList<Remindme::TimerInfo> &timers, QWidget *parent)
+ReminderListDialog::ReminderListDialog(const QList<Remindme::TimerInfo> &timers, std::function<qint64()> nowMs, QWidget *parent)
     : QDialog(parent)
     , m_rowCount(timers.size())
+    , m_nowMs(std::move(nowMs))
 {
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowTitle(i18n("RemindMe active timers"));
@@ -60,6 +67,47 @@ ReminderListDialog::ReminderListDialog(const QList<Remindme::TimerInfo> &timers,
     const QSize content = layout->sizeHint();
     setWindowFlag(Qt::MSWindowsFixedSizeDialogHint);
     setFixedSize(qMin(qMax(Remindme::dialogMinWidth, content.width()), Remindme::dialogMaxWidth), cap > 0 ? qMin(content.height(), cap) : content.height());
+
+    m_tick.setSingleShot(true);
+    connect(&m_tick, &QTimer::timeout, this, &ReminderListDialog::refreshCountdowns);
+}
+
+void ReminderListDialog::showEvent(QShowEvent *event)
+{
+    QDialog::showEvent(event);
+    refreshCountdowns();
+}
+
+void ReminderListDialog::hideEvent(QHideEvent *event)
+{
+    m_tick.stop();
+    QDialog::hideEvent(event);
+}
+
+void ReminderListDialog::refreshCountdowns()
+{
+    const qint64 now = m_nowMs();
+    int nextTickMs = std::numeric_limits<int>::max();
+    int widenBy = 0;
+    for (const Countdown &countdown : std::as_const(m_countdowns)) {
+        if (!countdown.label) {
+            continue; // its row was cancelled
+        }
+        const qint64 remainingMs = countdown.deadline - now;
+        countdown.label->setText(i18n("%1 remaining.", Remindme::formatRemainingTime(remainingMs)));
+        nextTickMs = std::min(nextTickMs, Remindme::countdownTickMs(remainingMs));
+        // A shorter countdown can be wider ("10 minutes" grows into "9 minutes and 59 seconds"), and
+        // the window is fixed-size: widen it rather than clip the new text. Only the countdown label
+        // drives this, so an over-long description is still clipped (and kept in its tooltip).
+        widenBy = std::max(widenBy, countdown.label->sizeHint().width() - countdown.label->width());
+    }
+
+    if (widenBy > 0) {
+        setFixedSize(qMin(width() + widenBy, Remindme::dialogMaxWidth), height());
+    }
+    if (nextTickMs != std::numeric_limits<int>::max()) {
+        m_tick.start(nextTickMs);
+    }
 }
 
 QWidget *ReminderListDialog::makeRow(const Remindme::TimerInfo &timer, bool withSeparator)
@@ -81,6 +129,11 @@ QWidget *ReminderListDialog::makeRow(const Remindme::TimerInfo &timer, bool with
     auto *dueLabel = new QLabel(i18n("Due %1.", Remindme::formatReminderTime(QDateTime::fromMSecsSinceEpoch(timer.deadline), false)), text);
     dueLabel->setTextFormat(Qt::PlainText);
     textLayout->addWidget(dueLabel);
+
+    auto *countdownLabel = new QLabel(i18n("%1 remaining.", Remindme::formatRemainingTime(timer.deadline - m_nowMs())), text);
+    countdownLabel->setTextFormat(Qt::PlainText);
+    textLayout->addWidget(countdownLabel);
+    m_countdowns.append({timer.deadline, countdownLabel});
 
     auto *descriptionLabel = new QLabel(timer.message.isEmpty() ? i18n("No description") : timer.message, text);
     descriptionLabel->setTextFormat(Qt::PlainText);

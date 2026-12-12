@@ -6,7 +6,10 @@
 #include <QLocale>
 #include <QtMath>
 
+#include <KFormat>
 #include <KLocalizedString>
+
+#include <algorithm>
 
 namespace Remindme
 {
@@ -161,6 +164,33 @@ QString formatReminderTime(const QDateTime &deadline, bool capitalizeDay)
         return capitalizeDay ? i18n("Tomorrow at %1", time) : i18n("tomorrow at %1", time);
     }
     return i18n("%1 at %2", QLocale().toString(deadline.date(), QLocale::ShortFormat), time);
+}
+
+namespace
+{
+constexpr qint64 countdownSecondMs = 1000;
+constexpr qint64 countdownMinuteMs = 60 * countdownSecondMs;
+// Seconds stop being shown (and the text stops ticking every second) from here up.
+constexpr qint64 countdownSecondsShownBelowMs = 10 * countdownMinuteMs;
+}
+
+QString formatRemainingTime(qint64 remainingMs)
+{
+    const qint64 remaining = std::max<qint64>(remainingMs, 0);
+    // KFormat only drops seconds once the first unit is an hour, so floor to whole minutes first:
+    // the result is the "no seconds from ten minutes up" wording, still pluralized and localized.
+    const qint64 shown = remaining >= countdownSecondsShownBelowMs ? remaining / countdownMinuteMs * countdownMinuteMs : remaining;
+    return KFormat().formatSpelloutDuration(static_cast<quint64>(shown));
+}
+
+int countdownTickMs(qint64 remainingMs)
+{
+    const qint64 remaining = std::max<qint64>(remainingMs, 0);
+    const qint64 unitMs = remaining >= countdownSecondsShownBelowMs ? countdownMinuteMs : countdownSecondMs;
+    // Land on the moment the displayed unit changes rather than on a cadence started at open, so
+    // the text never skips or repeats a value when a tick runs late.
+    const qint64 untilChange = remaining % unitMs;
+    return static_cast<int>(untilChange > 0 ? untilChange : unitMs);
 }
 
 } // namespace Remindme

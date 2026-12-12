@@ -28,10 +28,13 @@ RemindmeTrayIcon::RemindmeTrayIcon(RemindmeEngine &engine, QObject *parent)
         }
     });
     // Create, cancel, expiry and snooze all land here; the deadline itself never changes without
-    // one of them.
-    // shortcut: a timer running past midnight keeps yesterday's "today at ..." wording until the
-    // next change; refresh on date rollover if that ever matters.
+    // one of them. The tick refreshes the countdown, and since it re-reads the deadline it also
+    // fixes the "today at ..." wording after midnight.
     connect(&m_engine, &RemindmeEngine::timerCountChanged, this, [this]() {
+        refresh();
+    });
+    m_tick.setSingleShot(true);
+    connect(&m_tick, &QTimer::timeout, this, [this]() {
         refresh();
     });
 
@@ -42,13 +45,17 @@ void RemindmeTrayIcon::refresh()
 {
     const QList<Remindme::TimerInfo> timers = m_engine.list();
     if (timers.isEmpty()) {
+        m_tick.stop();
         m_icon.hide();
         return;
     }
 
     const auto next = std::ranges::min_element(timers, {}, &Remindme::TimerInfo::deadline);
-    m_icon.setToolTip(i18n("Next reminder: %1", Remindme::formatReminderTime(QDateTime::fromMSecsSinceEpoch(next->deadline), false)));
+    const qint64 remainingMs = next->deadline - m_engine.nowMs();
+    const QString deadline = Remindme::formatReminderTime(QDateTime::fromMSecsSinceEpoch(next->deadline), false);
+    m_icon.setToolTip(i18n("Next reminder: %1", deadline) + QLatin1Char('\n') + i18n("%1 remaining.", Remindme::formatRemainingTime(remainingMs)));
     if (!m_icon.isVisible()) {
         m_icon.show();
     }
+    m_tick.start(Remindme::countdownTickMs(remainingMs));
 }

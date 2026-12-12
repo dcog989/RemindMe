@@ -26,4 +26,15 @@ Duration parseDurationAndMessage(const QString &input);
 // their wording cannot drift: "Today at 14:30" / "tomorrow at 14:30" / "12.03.2026 at 14:30".
 // capitalizeDay picks the row wording (true) or the sentence wording inside the window (false).
 QString formatReminderTime(const QDateTime &deadline, bool capitalizeDay = true);
+
+// Countdown wording shared by the tray tooltip and the overview window: "7 minutes and 23
+// seconds". From ten minutes up the seconds are dropped ("23 minutes", "1 hour and 59 minutes"),
+// because they would redraw the text every second without adding anything for a long wait.
+// Negative values read as zero.
+QString formatRemainingTime(qint64 remainingMs);
+
+// Delay until that countdown text next changes: the next whole second below ten minutes, the next
+// whole minute above it. Both countdown views arm one single-shot timer with this instead of
+// polling, so a waiting timer costs one wakeup per second (or minute) and nothing in between.
+int countdownTickMs(qint64 remainingMs);
 }

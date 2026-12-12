@@ -1,10 +1,10 @@
 
 # Source groups come from the top-level CMakeLists.txt (${REMINDME_*_SOURCES}).
-ecm_add_test(remindmetimetest.cpp TEST_NAME remindmetimetest LINK_LIBRARIES Qt6::Test KF6::I18n)
+ecm_add_test(remindmetimetest.cpp TEST_NAME remindmetimetest LINK_LIBRARIES Qt6::Test KF6::CoreAddons KF6::I18n)
 target_sources(remindmetimetest PRIVATE ${REMINDME_ENGINE_DIR}/remindmetime.cpp)
 target_include_directories(remindmetimetest PRIVATE ${REMINDME_ENGINE_DIR})
 
-ecm_add_test(remindmeenginetest.cpp TEST_NAME remindmeenginetest LINK_LIBRARIES Qt6::Test KF6::I18n)
+ecm_add_test(remindmeenginetest.cpp TEST_NAME remindmeenginetest LINK_LIBRARIES Qt6::Test KF6::CoreAddons KF6::I18n)
 target_sources(remindmeenginetest PRIVATE ${REMINDME_CORE_SOURCES})
 target_include_directories(remindmeenginetest PRIVATE ${REMINDME_ENGINE_DIR})
 
@@ -57,7 +57,7 @@ set_property(TEST remindmealarmpresentertest APPEND PROPERTY ENVIRONMENT "QT_QPA
 
 # The tray icon is view-only: it must follow the engine's timer count and never hold a set of its
 # own. "minimal" keeps QSystemTrayIcon's visible flag without a tray host.
-ecm_add_test(remindmetrayicontest.cpp TEST_NAME remindmetrayicontest LINK_LIBRARIES Qt6::Test Qt6::Widgets KF6::I18n)
+ecm_add_test(remindmetrayicontest.cpp TEST_NAME remindmetrayicontest LINK_LIBRARIES Qt6::Test Qt6::Widgets KF6::CoreAddons KF6::I18n)
 target_sources(remindmetrayicontest PRIVATE
     ${REMINDME_CORE_SOURCES}
     ${REMINDME_ENGINE_DIR}/remindmetrayicon.cpp
