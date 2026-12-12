@@ -267,7 +267,9 @@ void RemindmeAdaptor::addCreateMatch(RemoteMatches &matches, const QString &term
 {
     const Remindme::Duration duration = Remindme::parseDurationAndMessage(term);
     if (!duration.valid) {
-        addSimpleMatch(matches, i18n("Invalid: %1", term.toHtmlEscaped()), i18n("Use e.g. 5, 20s, 4h, or 1:30 (min:s)"));
+        // Rows without the "multiline" property are rendered as plain text by KRunner, so the term
+        // must stay unescaped or the user reads HTML entities; the multiline rows below escape.
+        addSimpleMatch(matches, i18n("Invalid: %1", term), i18n("Use e.g. 5, 20s, 4h, or 1:30 (min:s)"));
         return;
     }
     if (m_engine->isFull()) {
@@ -348,18 +350,18 @@ void RemindmeAdaptor::addCancelMatches(RemoteMatches &matches, const QString &ta
         // The id names no active timer, or a "#" prefix pins the term as an id and a non-numeric
         // remainder is not a valid one. Either way it is reported as a missing id, never silently
         // accepted as a no-op cancellation.
-        addSimpleMatch(matches, i18n("No timer with id %1", idString.toHtmlEscaped()), i18n("Use %1 list to see timers", trigger));
+        addSimpleMatch(matches, i18n("No timer with id %1", idString), i18n("Use %1 list to see timers", trigger));
     } else {
         // The term is a message substring; validate it matches before offering, like the id path,
         // so the result is never a no-op. Both the offer and the actual cancellation use the same
         // case-insensitive match through the engine.
         if (m_engine->findTimersByMessage(target).isEmpty()) {
-            addSimpleMatch(matches, i18n("No timer matching \"%1\"", target.toHtmlEscaped()), i18n("Use %1 list to see timers", trigger));
+            addSimpleMatch(matches, i18n("No timer matching \"%1\"", target), i18n("Use %1 list to see timers", trigger));
             return;
         }
-        // The term may be pasted markup; the match text is rendered as rich text, so escape it
-        // to keep the message literal (see also the "Invalid:" text in addCreateMatch).
-        matches.append(makeMatch(s_cancelMessagePrefix + target, i18n("Cancel all timers matching \"%1\"", target.toHtmlEscaped()), relevanceCancel));
+        // Like the hints above, this row is plain text, so the term is shown literally and must not
+        // be escaped (see the "Invalid:" text in addCreateMatch).
+        matches.append(makeMatch(s_cancelMessagePrefix + target, i18n("Cancel all timers matching \"%1\"", target), relevanceCancel));
     }
 }
 

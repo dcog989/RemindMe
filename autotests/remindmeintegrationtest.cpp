@@ -291,11 +291,11 @@ private Q_SLOTS:
         QCOMPARE(matches.size(), 1);
         QVERIFY(matches.constFirst().text().contains(QLatin1String("Invalid")));
 
-        // The match text is rendered as rich text, so markup in the term must stay escaped
+        // This row has no "multiline" property, so KRunner renders it as plain text: the term is
+        // shown literally rather than escaped into HTML entities.
         const QList<QueryMatch> markupMatches = query(QStringLiteral("rme 5x <b>"));
         QCOMPARE(markupMatches.size(), 1);
-        QVERIFY(markupMatches.constFirst().text().contains(QLatin1String("&lt;b&gt;")));
-        QVERIFY(!markupMatches.constFirst().text().contains(QLatin1String("<b>")));
+        QCOMPARE(markupMatches.constFirst().text(), QStringLiteral("Invalid: 5x <b>"));
     }
 
     void testCreateMatch()
@@ -418,10 +418,17 @@ private Q_SLOTS:
         QCOMPARE(noMatch.size(), 1);
         QVERIFY(noMatch.constFirst().text().contains(QLatin1String("No timer matching")));
 
-        // Markup in the message term is escaped for the rich-text rendered match text
+        // These rows have no "multiline" property, so KRunner renders them as plain text and a
+        // pasted "<b>" stays literal instead of turning into HTML entities: first the no-match hint...
+        const QList<QueryMatch> markupNoMatch = query(QStringLiteral("rme cancel <b>meeting</b>"));
+        QCOMPARE(markupNoMatch.size(), 1);
+        QCOMPARE(markupNoMatch.constFirst().text(), QStringLiteral("No timer matching \"<b>meeting</b>\""));
+
+        // ...then the offer, once a message contains that term.
+        QVERIFY(createTimer(QStringLiteral("10:00"), QStringLiteral("<b>meeting</b>")) >= 1);
         const QList<QueryMatch> markupMatches = query(QStringLiteral("rme cancel <b>meeting</b>"));
         QCOMPARE(markupMatches.size(), 1);
-        QVERIFY(markupMatches.constFirst().text().contains(QLatin1String("&lt;b&gt;meeting&lt;/b&gt;")));
+        QCOMPARE(markupMatches.constFirst().text(), QStringLiteral("Cancel all timers matching \"<b>meeting</b>\""));
     }
 
     void testNumericCancelValidatesId()
