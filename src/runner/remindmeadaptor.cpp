@@ -18,10 +18,8 @@ namespace
 // which spell these same trigger words but cannot share this list.
 const QStringList s_triggerWords{QStringLiteral("remindme"), QStringLiteral("rme")};
 
-// "cancel" command with its separating space, so recognizing the prefix and stripping it share one
-// spelling instead of the latter hardcoding the length. The bare word is compared on its own.
+// The "cancel" command word; the term after it, past any whitespace, is the id or message.
 const QString s_cancelCommandWord{QStringLiteral("cancel")};
-const QString s_cancelCommand{s_cancelCommandWord + QLatin1Char(' ')};
 
 // The action id offered by Actions() and dispatched by Run(); one spelling for both.
 const QString s_cancelActionId{QStringLiteral("cancel")};
@@ -147,8 +145,11 @@ RemoteMatches RemindmeAdaptor::Match(const QString &query)
         addCancelMatches(matches, QString(), trigger);
         return matches;
     }
-    if (term->startsWith(s_cancelCommand, Qt::CaseInsensitive)) {
-        addCancelMatches(matches, term->mid(s_cancelCommand.size()).trimmed(), trigger);
+    // Any whitespace after the word, like the split after the trigger above: a tab or a pasted
+    // no-break space must still read as the cancel command, not fall through to the create branch.
+    if (term->size() > s_cancelCommandWord.size() && term->startsWith(s_cancelCommandWord, Qt::CaseInsensitive)
+        && term->at(s_cancelCommandWord.size()).isSpace()) {
+        addCancelMatches(matches, term->mid(s_cancelCommandWord.size()).trimmed(), trigger);
         return matches;
     }
 

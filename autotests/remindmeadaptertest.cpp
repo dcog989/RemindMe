@@ -101,6 +101,23 @@ private Q_SLOTS:
         QCOMPARE(engine->list().size(), 1);
     }
 
+    void testCancelCommandTakesAnyWhitespace()
+    {
+        QVERIFY(engine->create(60, QStringLiteral("tea")).has_value());
+
+        // Whitespace after the command is a separator, as it is after the trigger word; a tab (or a
+        // no-break space pasted from a web page) must not fall through to the create branch and be
+        // reported as an invalid duration.
+        const RemoteMatches tab = adaptor->Match(QStringLiteral("rme cancel\t1"));
+        QCOMPARE(tab.size(), 1);
+        QCOMPARE(tab.constFirst().id, QStringLiteral("cancel:1"));
+
+        const QString noBreakSpace = QStringLiteral("rme cancel") + QChar(u'\u00a0') + QStringLiteral("1");
+        const RemoteMatches pasted = adaptor->Match(noBreakSpace);
+        QCOMPARE(pasted.size(), 1);
+        QCOMPARE(pasted.constFirst().id, QStringLiteral("cancel:1"));
+    }
+
     void testTimerIdMustBeNumeric()
     {
         QVERIFY(engine->create(60, QStringLiteral("tea")).has_value());
