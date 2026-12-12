@@ -52,6 +52,29 @@ private:
         return false;
     }
 
+    // Makes the next save fail: QSaveFile::commit() renames its temporary file over the state path,
+    // and that fails when the path is a directory (also as root, unlike a read-only directory).
+    bool makeStateFileUnwritable()
+    {
+        return QFile::remove(stateFilePath()) && QDir().mkpath(stateFilePath());
+    }
+
+    // Whether the state file on disk already holds a fired alarm.
+    bool stateFileHasFiredRow() const
+    {
+        QFile file(stateFilePath());
+        if (!file.open(QIODevice::ReadOnly)) {
+            return false;
+        }
+        const QJsonArray array = QJsonDocument::fromJson(file.readAll()).array();
+        for (const QJsonValue &value : array) {
+            if (value.toObject().value(QStringLiteral("fired")).toBool()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 private Q_SLOTS:
     void initTestCase()
     {
@@ -136,6 +159,54 @@ private Q_SLOTS:
 
         QVERIFY(!failing.create(60, QStringLiteral("lost")).has_value());
         QVERIFY(failing.list().isEmpty());
+    }
+
+    void testCancelFailsWhenStateCannotBeSaved()
+    {
+        const TimerInfo timer = engine->create(60, QStringLiteral("tea")).value();
+        QVERIFY(makeStateFileUnwritable());
+
+        // The dismissal must not be reported as done while the file still holds the timer.
+        QVERIFY(!engine->cancel(timer.id));
+        QCOMPARE(engine->list().size(), 1);
+        QCOMPARE(engine->list().constFirst().deadline, timer.deadline);
+    }
+
+    void testCancelByMessageFailsWhenStateCannotBeSaved()
+    {
+        engine->create(60, QStringLiteral("call mum"));
+        engine->create(1, QStringLiteral("call dad"));
+        fakeNow += 2 * 1000;
+        engine->checkExpiredTimers(); // "call dad" is a fired alarm now, so both sets are removed
+        QVERIFY(makeStateFileUnwritable());
+
+        QVERIFY(!engine->cancelByMessage(QStringLiteral("call")));
+        QCOMPARE(engine->list().size(), 1);
+        QCOMPARE(engine->pendingAlarms().size(), 1);
+    }
+
+    void testSnoozeActiveFailsWhenStateCannotBeSaved()
+    {
+        const TimerInfo timer = engine->create(10 * 60, QStringLiteral("meeting")).value();
+        QVERIFY(makeStateFileUnwritable());
+
+        QVERIFY(!engine->snooze(timer));
+        QCOMPARE(engine->list().size(), 1);
+        QCOMPARE(engine->list().constFirst().deadline, timer.deadline);
+    }
+
+    void testSnoozeFiredFailsWhenStateCannotBeSaved()
+    {
+        const TimerInfo timer = engine->create(1, QStringLiteral("tea")).value();
+        fakeNow += 2 * 1000;
+        engine->checkExpiredTimers();
+        QVERIFY(makeStateFileUnwritable());
+
+        // The alarm must go back to the fired set, not stay in the active one.
+        QVERIFY(!engine->snooze(timer));
+        QVERIFY(engine->list().isEmpty());
+        QVERIFY(engine->hasPendingAlarms());
+        QCOMPARE(engine->pendingAlarms().constFirst().deadline, timer.deadline);
     }
 
     void testCancelById()
@@ -472,6 +543,29 @@ private Q_SLOTS:
         const auto timer = spy.takeFirst().constFirst().value<TimerInfo>();
         QCOMPARE(timer.message, QStringLiteral("blip"));
         QCOMPARE(engine->list().size(), 0); // the expired timer is no longer active
+    }
+
+    void testExpirySignalsBeforeSavingAndSavesBeforeCounting()
+    {
+        // The host opens the alarm window on timerExpired and re-checks idleness on the count: the
+        // window must exist first, and the fired entry must be on disk before the count can exit.
+        QSignalSpy expirySpy(engine.data(), &RemindmeEngine::timerExpired);
+        bool firedSavedAtExpiry = true;
+        bool firedSavedAtCount = false;
+        QObject::connect(engine.data(), &RemindmeEngine::timerExpired, engine.data(), [this, &firedSavedAtExpiry]() {
+            firedSavedAtExpiry = stateFileHasFiredRow();
+        });
+        QObject::connect(engine.data(), &RemindmeEngine::timerCountChanged, engine.data(), [this, &firedSavedAtCount]() {
+            firedSavedAtCount = stateFileHasFiredRow();
+        });
+
+        engine->create(1, QStringLiteral("blip"));
+        fakeNow += 2 * 1000;
+        engine->checkExpiredTimers();
+
+        QCOMPARE(expirySpy.count(), 1);
+        QVERIFY(!firedSavedAtExpiry); // the window is asked for before anything is written
+        QVERIFY(firedSavedAtCount); // and the alarm is saved before the count lets the host exit
     }
 
     void testExpiryAfterClockJump()
