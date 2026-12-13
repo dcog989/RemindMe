@@ -102,11 +102,22 @@ for dir in applications icons knotifications6 krunner locale; do
   fi
 done
 
-# The launcher copies these out of the payload; krunner-plugininstaller reads MetaDataFile from
-# it. A missing file here means a broken install for every store user, so fail the release.
-metadata="$payload/share/krunner/dbusplugins/plasma-runner-remindme.desktop"
-if [ ! -f "$metadata" ]; then
-  echo "the payload is missing $metadata; the installer would reject it" >&2
+# krunner-plugininstaller reads MetaDataFile from the installer config, and the launcher copies the
+# app entry (which it rewrites) out of the payload. A missing file here means a broken install for
+# every store user, so fail the release. The path comes from the config, not a second copy of it.
+metadata_rel="$(sed -n 's/^MetaDataFile=//p' krunner-plugininstallerrc)"
+if [ -z "$metadata_rel" ]; then
+  echo "krunner-plugininstallerrc has no MetaDataFile" >&2
+  exit 1
+fi
+for required in "$payload/$metadata_rel" "$payload/share/applications/krunner-remindme.desktop"; do
+  if [ ! -f "$required" ]; then
+    echo "the payload is missing ${required#"$payload"/}" >&2
+    exit 1
+  fi
+done
+if [ -z "$(find "$payload/share/locale" -type f -name 'krunner_remindme.mo' -print -quit 2>/dev/null)" ]; then
+  echo "the payload has no compiled catalogue; every store install would be English" >&2
   exit 1
 fi
 for arch in $arches; do
