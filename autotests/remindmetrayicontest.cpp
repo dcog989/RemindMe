@@ -69,6 +69,30 @@ private Q_SLOTS:
         QVERIFY(icon->toolTip().contains(formattedDeadline(*second)));
         QVERIFY(icon->toolTip().contains(Remindme::formatRemainingTime(second->deadline - fakeNow)));
     }
+
+    void testTooltipFollowsTheCountdownTick()
+    {
+        QTemporaryDir tempDir;
+        QVERIFY(tempDir.isValid());
+        qint64 fakeNow = 0;
+        TestDeadlineScheduler scheduler([&fakeNow]() {
+            return fakeNow;
+        });
+        RemindmeEngine engine(nullptr, tempDir.filePath(QStringLiteral("timers.json")), &scheduler);
+        RemindmeTrayIcon tray(engine);
+        auto *icon = tray.findChild<QSystemTrayIcon *>();
+        QVERIFY(icon);
+
+        const auto created = engine.create(60, QStringLiteral("tick"));
+        QVERIFY(created.has_value());
+        QVERIFY(icon->toolTip().contains(Remindme::formatRemainingTime(created->deadline - fakeNow)));
+        // Guard the assertion below: the two wordings must differ, or it would pass without a tick.
+        QVERIFY(Remindme::formatRemainingTime(created->deadline - fakeNow) != Remindme::formatRemainingTime(0));
+
+        // Nothing changes the timer count here, so only the single-shot tick can move the countdown.
+        fakeNow = created->deadline;
+        QTRY_VERIFY_WITH_TIMEOUT(icon->toolTip().contains(Remindme::formatRemainingTime(0)), 5000);
+    }
 };
 
 QTEST_MAIN(RemindmeTrayIconTest)
