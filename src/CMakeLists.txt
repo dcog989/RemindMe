@@ -45,6 +45,7 @@ endif()
 
 target_compile_definitions(krunner-remindme PRIVATE
     REMINDME_DBUS_SERVICE_NAME="${REMINDME_DBUS_SERVICE_NAME}"
+    REMINDME_APP_ID="${REMINDME_APP_ID}"
 )
 
 target_link_libraries(krunner-remindme PRIVATE
@@ -73,10 +74,10 @@ install(FILES ${REMINDME_APP_DESKTOP_FILE}
     DESTINATION ${KDE_INSTALL_APPDIR}
 )
 
-install(FILES ${CMAKE_SOURCE_DIR}/data/io.github.dcog989.remindme.svg
+install(FILES ${CMAKE_SOURCE_DIR}/data/${REMINDME_APP_ID}.svg
     DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps
 )
 
-install(FILES ${CMAKE_SOURCE_DIR}/data/krunner-remindme.notifyrc
+install(FILES ${REMINDME_NOTIFYRC_FILE}
     DESTINATION ${KDE_INSTALL_KNOTIFYRCDIR}
 )

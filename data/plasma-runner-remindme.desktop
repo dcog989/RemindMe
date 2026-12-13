@@ -2,7 +2,7 @@
 Name=RemindMe
 Comment=Start, list and cancel timers
 Type=Service
-Icon=io.github.dcog989.remindme
+Icon=@REMINDME_APP_ID@
 X-KDE-PluginInfo-Author=dcog989
 X-KDE-PluginInfo-Name=remindme
 X-KDE-PluginInfo-Version=@PROJECT_VERSION@

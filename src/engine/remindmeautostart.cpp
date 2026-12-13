@@ -84,7 +84,7 @@ bool RemindmeAutostart::setActive(bool active)
     group.writeEntry("Type", QStringLiteral("Application"));
     group.writeEntry("Name", name);
     group.writeEntry("Comment", i18n("Start, list and cancel timers"));
-    group.writeEntry("Icon", QStringLiteral("io.github.dcog989.remindme"));
+    group.writeEntry("Icon", QStringLiteral(REMINDME_APP_ID));
     group.writeEntry("Exec", exec);
     group.writeEntry("Terminal", false);
     group.writeEntry("Hidden", hidden);

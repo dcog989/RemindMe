@@ -11,6 +11,9 @@ target_include_directories(remindmeenginetest PRIVATE ${REMINDME_ENGINE_DIR})
 # The runner protocol without the bus: match grammar, id round trip, action scoping and the
 # ringing-alarm rows. The end-to-end suite below covers the same calls through KRunner.
 ecm_add_test(remindmeadaptertest.cpp TEST_NAME remindmeadaptertest LINK_LIBRARIES Qt6::Test Qt6::DBus KF6::CoreAddons KF6::I18n)
+target_compile_definitions(remindmeadaptertest PRIVATE
+    REMINDME_APP_ID="${REMINDME_APP_ID}"
+)
 target_sources(remindmeadaptertest PRIVATE
     ${REMINDME_CORE_SOURCES}
     ${REMINDME_RUNNER_DIR}/remindmeadaptor.cpp
@@ -25,6 +28,9 @@ target_sources(deadlineschedulertest PRIVATE ${REMINDME_SCHEDULER_SOURCES})
 target_include_directories(deadlineschedulertest PRIVATE ${REMINDME_ENGINE_DIR})
 
 ecm_add_test(remindmeautostarttest.cpp TEST_NAME remindmeautostarttest LINK_LIBRARIES Qt6::Test KF6::ConfigCore KF6::I18n)
+target_compile_definitions(remindmeautostarttest PRIVATE
+    REMINDME_APP_ID="${REMINDME_APP_ID}"
+)
 target_sources(remindmeautostarttest PRIVATE ${REMINDME_ENGINE_DIR}/remindmeautostart.cpp)
 target_include_directories(remindmeautostarttest PRIVATE ${REMINDME_ENGINE_DIR})
 
@@ -34,7 +40,7 @@ target_include_directories(remindmeautostarttest PRIVATE ${REMINDME_ENGINE_DIR})
 ecm_add_test(remindmeintegrationtest.cpp TEST_NAME remindmeintegrationtest LINK_LIBRARIES Qt6::Test Qt6::DBus KF6::Runner KF6::ConfigCore)
 target_compile_definitions(remindmeintegrationtest PRIVATE
     REMINDME_DBUS_SERVICE_NAME="${REMINDME_DBUS_SERVICE_NAME}"
-    REMINDME_NOTIFYRC_PATH="${CMAKE_SOURCE_DIR}/data/krunner-remindme.notifyrc"
+    REMINDME_NOTIFYRC_PATH="${REMINDME_NOTIFYRC_FILE}"
 )
 krunner_configure_test(remindmeintegrationtest krunner-remindme
     DESKTOP_FILE ${REMINDME_DESKTOP_FILE}
@@ -45,7 +51,7 @@ krunner_configure_test(remindmeintegrationtest krunner-remindme
 # notification service).
 ecm_add_test(remindmealarmpresentertest.cpp TEST_NAME remindmealarmpresentertest LINK_LIBRARIES Qt6::Test Qt6::Widgets KF6::CoreAddons KF6::I18n KF6::Notifications KF6::ConfigCore)
 target_compile_definitions(remindmealarmpresentertest PRIVATE
-    REMINDME_NOTIFYRC_PATH="${CMAKE_SOURCE_DIR}/data/krunner-remindme.notifyrc"
+    REMINDME_NOTIFYRC_PATH="${REMINDME_NOTIFYRC_FILE}"
 )
 target_sources(remindmealarmpresentertest PRIVATE
     ${REMINDME_CORE_SOURCES}

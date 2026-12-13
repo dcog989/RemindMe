@@ -2,9 +2,12 @@ cmake_minimum_required(VERSION 3.29)
 
 project(remindme VERSION 0.5.0 LANGUAGES CXX)
 
-# Single source of truth for the D-Bus service KRunner auto-activates: the generated service file,
-# the runner .desktop metadata and the C++ registration (compile definition) all derive from it.
-set(REMINDME_DBUS_SERVICE_NAME "io.github.dcog989.remindme")
+# Single source of truth for the application id. It is also the D-Bus service KRunner
+# auto-activates, the icon the theme lookup finds and the app id KWin matches the alarm window
+# against, so the generated service file, both .desktop files, the notification config and the C++
+# compile definition all derive from it.
+set(REMINDME_APP_ID "io.github.dcog989.remindme")
+set(REMINDME_DBUS_SERVICE_NAME "${REMINDME_APP_ID}")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -52,6 +55,15 @@ set(REMINDME_APP_DESKTOP_FILE ${CMAKE_CURRENT_BINARY_DIR}/krunner-remindme.deskt
 configure_file(
     ${CMAKE_CURRENT_SOURCE_DIR}/data/krunner-remindme.desktop
     ${REMINDME_APP_DESKTOP_FILE}
+    @ONLY
+)
+
+# The notification config names the same icon; generate it too, so a rename cannot point the alarm
+# and autostart events at an icon nothing installs.
+set(REMINDME_NOTIFYRC_FILE ${CMAKE_CURRENT_BINARY_DIR}/krunner-remindme.notifyrc)
+configure_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/data/krunner-remindme.notifyrc
+    ${REMINDME_NOTIFYRC_FILE}
     @ONLY
 )
 

@@ -43,10 +43,10 @@ int main(int argc, char **argv)
     // krunner-remindme.desktop (installed from data/) and pulls its name and icon from there. The
     // icon is also set explicitly so the alarm window is not generic on X11.
     app.setDesktopFileName(appName);
-    QIcon icon = QIcon::fromTheme(QStringLiteral("io.github.dcog989.remindme"));
+    QIcon icon = QIcon::fromTheme(QStringLiteral(REMINDME_APP_ID));
     if (icon.isNull()) {
         // Fall back to the Breeze stopwatch when running from a build tree, where our own icon
-        // (data/io.github.dcog989.remindme.svg) is not installed into the theme yet.
+        // (data/<app id>.svg) is not installed into the theme yet.
         icon = QIcon::fromTheme(QStringLiteral("kronometer"));
     }
     app.setWindowIcon(icon);

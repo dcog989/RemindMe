@@ -54,7 +54,7 @@ RemoteMatch makeMatch(const QString &id, const QString &text, qreal relevance)
     RemoteMatch match;
     match.id = id;
     match.text = text;
-    match.iconName = QStringLiteral("io.github.dcog989.remindme");
+    match.iconName = QStringLiteral(REMINDME_APP_ID);
     match.categoryRelevance = categoryRelevanceHighest;
     match.relevance = relevance;
     match.properties.insert(QStringLiteral("actions"), QStringList());
