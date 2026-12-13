@@ -209,6 +209,16 @@ private Q_SLOTS:
         QCOMPARE(formatRemainingTime(-5000), formatRemainingTime(0));
     }
 
+    void testRemainingTimeDropsHoursFromTenDays()
+    {
+        constexpr qint64 day = 24 * 60 * 60 * 1000;
+        constexpr qint64 hour = 60 * 60 * 1000;
+        // From ten days up an hour of difference does not change the text: no hours shown.
+        QCOMPARE(formatRemainingTime(10 * day + 5 * hour), formatRemainingTime(10 * day + 6 * hour));
+        // Below ten days the hours still count.
+        QVERIFY(formatRemainingTime(9 * day + 23 * hour) != formatRemainingTime(9 * day + 22 * hour));
+    }
+
     void testCountdownTickWaitsForTheNextChange()
     {
         // The wording floors the remaining time, so it changes one millisecond after a unit
@@ -220,6 +230,11 @@ private Q_SLOTS:
         // full minute here froze "10 minutes" for 60 s and skipped the 9-minute wording entirely.
         QCOMPARE(countdownTickMs(10 * 60 * 1000), 1);
         QCOMPARE(countdownTickMs(2 * 60 * 60 * 1000), 1); // an exact hour is a boundary too
+        // Above ten days the text changes at the next day boundary, not every minute.
+        constexpr qint64 day = 24 * 60 * 60 * 1000;
+        constexpr qint64 hour = 60 * 60 * 1000;
+        QCOMPARE(countdownTickMs(10 * day + 5 * hour), 5 * hour + 1);
+        QCOMPARE(countdownTickMs(10 * day), 1); // the day boundary is 1 ms away
         QCOMPARE(countdownTickMs(-5000), 1000); // never zero: a zero interval would spin
     }
 
@@ -243,7 +258,9 @@ private Q_SLOTS:
 
     void testTooLongIsInvalid()
     {
-        QVERIFY(!parseDurationAndMessage(QStringLiteral("100:00:00")).valid);
+        // 999 days is the ceiling: one second more is rejected rather than stored.
+        QVERIFY(!parseDurationAndMessage(QStringLiteral("23976:00:01")).valid);
+        QVERIFY(!parseDurationAndMessage(QStringLiteral("1438561m")).valid);
     }
 
     void testTooManyColonPartsIsInvalid()
@@ -253,10 +270,11 @@ private Q_SLOTS:
 
     void testMaxDurationBoundary()
     {
-        // 99:59:59 is the maximum accepted duration
-        const Duration duration = parseDurationAndMessage(QStringLiteral("99:59:59"));
+        // 999 days, spelled as 23976 hours, is the maximum accepted duration.
+        const Duration duration = parseDurationAndMessage(QStringLiteral("23976:00:00"));
         QVERIFY(duration.valid);
         QCOMPARE(duration.seconds, maxDurationSeconds);
+        QCOMPARE(maxDurationSeconds, 999 * 24 * 60 * 60);
     }
 
     void testEmptyColonPartsRejected()

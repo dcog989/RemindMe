@@ -7,7 +7,10 @@
 
 namespace Remindme
 {
-constexpr int maxDurationSeconds = 99 * 3600 + 59 * 60 + 59;
+// Upper bound on a single duration: 999 days. Long enough for any reminder a timer is meant for,
+// short enough that a mistyped run of digits is reported instead of stored, and far inside the
+// int seconds the model and the D-Bus service carry.
+constexpr int maxDurationSeconds = 999 * 24 * 60 * 60;
 
 // Longest reminder text kept from the query. A longer one is cut where it is parsed, so a pasted
 // document cannot bloat the state file or every KRunner row that renders the message.
@@ -32,8 +35,9 @@ Duration parseDurationAndMessage(const QString &input);
 QString formatReminderTime(const QDateTime &deadline, bool capitalizeDay = true);
 
 // Countdown wording shared by the tray tooltip and the overview window: "7 minutes and 23
-// seconds". From ten minutes up the seconds are dropped ("23 minutes", "1 hour and 59 minutes"),
-// because they would redraw the text every second without adding anything for a long wait.
+// seconds". The finer unit is dropped once the leading one is two digits wide — seconds from ten
+// minutes up ("23 minutes", "1 hour and 59 minutes"), hours from ten days up ("10 days") — because
+// they would redraw the text without adding anything for a long wait.
 // Negative values read as zero.
 QString formatRemainingTime(qint64 remainingMs);
 

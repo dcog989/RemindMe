@@ -172,16 +172,35 @@ namespace
 {
 constexpr qint64 countdownSecondMs = 1000;
 constexpr qint64 countdownMinuteMs = 60 * countdownSecondMs;
-// Seconds stop being shown (and the text stops ticking every second) from here up.
+constexpr qint64 countdownHourMs = 60 * countdownMinuteMs;
+constexpr qint64 countdownDayMs = 24 * countdownHourMs;
+// The finer unit stops being shown once the leading one is two digits wide, so the countdown never
+// redraws for a difference too small to read at that distance: seconds go from ten minutes up,
+// hours from ten days up ("9 days and 23 hours", then "10 days").
 constexpr qint64 countdownSecondsShownBelowMs = 10 * countdownMinuteMs;
+constexpr qint64 countdownHoursShownBelowMs = 10 * countdownDayMs;
+
+// The unit the countdown text floors to at this distance, shared by the wording and the tick so the
+// two cannot disagree about when the text changes.
+qint64 countdownUnitMs(qint64 remainingMs)
+{
+    if (remainingMs >= countdownHoursShownBelowMs) {
+        return countdownDayMs;
+    }
+    if (remainingMs >= countdownSecondsShownBelowMs) {
+        return countdownMinuteMs;
+    }
+    return countdownSecondMs;
+}
 }
 
 QString formatRemainingTime(qint64 remainingMs)
 {
     const qint64 remaining = std::max<qint64>(remainingMs, 0);
-    // KFormat only drops seconds once the first unit is an hour, so floor to whole minutes first:
-    // the result is the "no seconds from ten minutes up" wording, still pluralized and localized.
-    const qint64 shown = remaining >= countdownSecondsShownBelowMs ? remaining / countdownMinuteMs * countdownMinuteMs : remaining;
+    // KFormat only drops the smaller unit once the first is an hour, so floor to the unit that is
+    // still meaningful first: the result is the shared wording ("10 days", "4 hours and 5 minutes"),
+    // still pluralized and localized, without a unit nobody reads at that distance.
+    const qint64 shown = remaining / countdownUnitMs(remaining) * countdownUnitMs(remaining);
     return KFormat().formatSpelloutDuration(static_cast<quint64>(shown));
 }
 
@@ -193,12 +212,12 @@ int countdownTickMs(qint64 remainingMs)
     if (remaining == 0) {
         return static_cast<int>(countdownSecondMs);
     }
-    const qint64 unitMs = remaining >= countdownSecondsShownBelowMs ? countdownMinuteMs : countdownSecondMs;
     // Land on the moment the displayed text changes rather than on a cadence started at open, so
     // the text never skips or repeats a value when a tick runs late. The wording floors the
     // remaining time, so it changes 1 ms after the unit boundary; a tick on the boundary itself
     // would show the old value and then wait a whole unit (a minute of "10 minutes" at the
     // ten-minute threshold).
+    const qint64 unitMs = countdownUnitMs(remaining);
     return static_cast<int>(remaining % unitMs + 1);
 }
 
