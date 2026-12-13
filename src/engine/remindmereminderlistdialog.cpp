@@ -133,7 +133,7 @@ QWidget *ReminderListDialog::makeRow(const Remindme::TimerInfo &timer, bool with
     auto *countdownLabel = new QLabel(i18n("%1 remaining.", Remindme::formatRemainingTime(timer.deadline - m_nowMs())), text);
     countdownLabel->setTextFormat(Qt::PlainText);
     textLayout->addWidget(countdownLabel);
-    m_countdowns.append({timer.deadline, countdownLabel});
+    m_countdowns.append({.deadline = timer.deadline, .label = countdownLabel});
 
     auto *descriptionLabel = new QLabel(timer.message.isEmpty() ? i18n("No description") : timer.message, text);
     descriptionLabel->setTextFormat(Qt::PlainText);

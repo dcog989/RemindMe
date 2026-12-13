@@ -67,7 +67,7 @@ private:
             return false;
         }
         const QJsonArray array = QJsonDocument::fromJson(file.readAll()).array();
-        for (const QJsonValue &value : array) {
+        for (const auto &value : array) {
             if (value.toObject().value(QStringLiteral("fired")).toBool()) {
                 return true;
             }
