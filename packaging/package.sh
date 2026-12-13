@@ -58,7 +58,8 @@ build() {
     bash -euo pipefail -c '
             dnf install -y --setopt=install_weak_deps=False \
                 cmake gcc-c++ gettext extra-cmake-modules \
-                qt6-qtbase-devel kf6-kcoreaddons-devel kf6-ki18n-devel kf6-knotifications-devel kf6-kconfig-devel
+                qt6-qtbase-devel kf6-kcoreaddons-devel kf6-ki18n-devel kf6-knotifications-devel kf6-kconfig-devel \
+                kf6-kwidgetsaddons-devel
             cmake -S /src -B /build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX=/prefix
             cmake --build /build --parallel
             cmake --install /build
