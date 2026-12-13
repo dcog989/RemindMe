@@ -6,6 +6,7 @@
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QHideEvent>
+#include <QIcon>
 #include <QLabel>
 #include <QPalette>
 #include <QPushButton>
@@ -20,9 +21,15 @@
 #include <limits>
 #include <utility>
 
-#include "remindmealarmdialog.h"
 #include "remindmeengine.h"
 #include "remindmetime.h"
+#include "remindmeui.h"
+
+namespace
+{
+// Logical size of the icon that badges each row's due line, matching the text height beside it.
+constexpr int rowIconSize = 16;
+}
 
 ReminderListDialog::ReminderListDialog(const QList<Remindme::TimerInfo> &timers, std::function<qint64()> nowMs, QWidget *parent)
     : QDialog(parent)
@@ -32,6 +39,7 @@ ReminderListDialog::ReminderListDialog(const QList<Remindme::TimerInfo> &timers,
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowTitle(i18n("RemindMe active timers"));
     auto *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding);
     if (timers.isEmpty()) {
         auto *empty = new QLabel(i18n("No active timers."), this);
         empty->setAlignment(Qt::AlignCenter);
@@ -126,9 +134,23 @@ QWidget *ReminderListDialog::makeRow(const Remindme::TimerInfo &timer, bool with
     auto *text = new QWidget(row);
     auto *textLayout = new QVBoxLayout(text);
     textLayout->setContentsMargins(0, 0, 0, 0);
+    // The due line is badged with the plugin's icon (the application icon, set in main.cpp from the
+    // theme), so a row is recognisably a RemindMe reminder.
+    auto *dueRow = new QHBoxLayout;
+    dueRow->setContentsMargins(0, 0, 0, 0);
+    const QIcon appIcon = QGuiApplication::windowIcon();
+    if (!appIcon.isNull()) {
+        auto *badge = new QLabel(text);
+        badge->setPixmap(appIcon.pixmap(QSize(rowIconSize, rowIconSize), text->devicePixelRatioF()));
+        dueRow->addWidget(badge);
+    }
     auto *dueLabel = new QLabel(i18n("Due %1.", Remindme::formatReminderTime(QDateTime::fromMSecsSinceEpoch(timer.deadline), false)), text);
     dueLabel->setTextFormat(Qt::PlainText);
-    textLayout->addWidget(dueLabel);
+    dueRow->addWidget(dueLabel);
+    // The row is as wide as the text column; without this, the surplus would be split between the
+    // badge and the label, pushing the due text far away from the icon.
+    dueRow->addStretch(1);
+    textLayout->addLayout(dueRow);
 
     auto *countdownLabel = new QLabel(i18n("%1 remaining.", Remindme::formatRemainingTime(timer.deadline - m_nowMs())), text);
     countdownLabel->setTextFormat(Qt::PlainText);
@@ -161,6 +183,9 @@ QWidget *ReminderListDialog::makeRow(const Remindme::TimerInfo &timer, bool with
     }
 
     auto *cancelButton = new QPushButton(i18n("Cancel timer"), content);
+    // The same theme icon as KRunner's cancel action for a timer, so cancelling reads the same in
+    // both places (the theme draws it as a red X where it treats it as a negative action).
+    cancelButton->setIcon(QIcon::fromTheme(QString::fromLatin1(Remindme::cancelActionIconName)));
     layout->addWidget(cancelButton);
 
     // The row goes away once acted on: a cancelled timer is no longer waiting here, and leaving

@@ -11,6 +11,7 @@
 
 #include "remindmeengine.h"
 #include "remindmetime.h"
+#include "remindmeui.h"
 
 namespace
 {
@@ -159,7 +160,7 @@ RemoteMatches RemindmeAdaptor::Match(const QString &query)
 
 RemoteActions RemindmeAdaptor::Actions()
 {
-    return {RemoteAction{.id = s_cancelActionId, .text = i18n("Cancel timer"), .iconName = QStringLiteral("dialog-close")}};
+    return {RemoteAction{.id = s_cancelActionId, .text = i18n("Cancel timer"), .iconName = QString::fromLatin1(Remindme::cancelActionIconName)}};
 }
 
 void RemindmeAdaptor::Run(const QString &matchId, const QString &actionId)

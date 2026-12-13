@@ -2,6 +2,7 @@
 
 #include <QDialog>
 
+#include "remindmeui.h"
 #include "timerinfo.h"
 
 class QLabel;
@@ -18,19 +19,6 @@ constexpr int maxSnoozeMinutes = 60 * 24;
 // Maximum time the looping expiry alarm sound plays; the alarm window itself stays open until the
 // user snoozes or dismisses it.
 constexpr qint64 maxAlarmSoundMs = 10 * 60 * 1000;
-
-// Size shared by the alarm window and the reminder overview: one width floor and cap, and a height
-// cap as a share of the screen for long content, so the two windows cannot drift apart.
-constexpr int dialogMinWidth = 480;
-constexpr int dialogMaxWidth = 640;
-constexpr int dialogMaxScreenHeightShare = 3;
-
-// Tooltip text for a message typed by the user: escaping alone leaves the result plain, so an "&"
-// would show as "&amp;"; the <p> wrapper forces rich text.
-inline QString messageToolTip(const QString &message)
-{
-    return QStringLiteral("<p>%1</p>").arg(message.toHtmlEscaped());
-}
 }
 
 // The expiry alarm: title "RemindMe timer finished", the timer's message, and a looping sound

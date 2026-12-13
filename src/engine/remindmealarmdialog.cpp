@@ -52,6 +52,7 @@ RemindmeAlarmDialog::RemindmeAlarmDialog(const Remindme::TimerInfo &timer, qint6
 
     setWindowTitle(i18n("RemindMe timer finished"));
     auto *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding);
 
     // Message and overdue line on top, the controls in a row below, so a long description never
     // squeezes the snooze/dismiss row.
