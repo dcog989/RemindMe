@@ -8,6 +8,7 @@
 #include <QHideEvent>
 #include <QIcon>
 #include <QLabel>
+#include <QLayoutItem>
 #include <QPalette>
 #include <QPushButton>
 #include <QScreen>
@@ -33,17 +34,43 @@ constexpr int rowIconSize = 16;
 
 ReminderListDialog::ReminderListDialog(const QList<Remindme::TimerInfo> &timers, std::function<qint64()> nowMs, QWidget *parent)
     : QDialog(parent)
-    , m_rowCount(timers.size())
     , m_nowMs(std::move(nowMs))
 {
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowTitle(i18n("RemindMe active timers"));
-    auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding);
+    m_layout = new QVBoxLayout(this);
+    m_layout->setContentsMargins(Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding);
+
+    // A fixed size, in both directions: on Wayland KWin ignores a client's minimum once the user
+    // drags an edge and clamps to its own 150 px floor instead, so a window that opens shorter than
+    // that could be grown and then never brought back. A fixed-size window cannot be dragged at all.
+    // A list too long for the screen scrolls inside it.
+    setWindowFlag(Qt::MSWindowsFixedSizeDialogHint);
+
+    m_tick.setSingleShot(true);
+    connect(&m_tick, &QTimer::timeout, this, &ReminderListDialog::refreshCountdowns);
+
+    setTimers(timers);
+}
+
+void ReminderListDialog::setTimers(const QList<Remindme::TimerInfo> &timers)
+{
+    // Rebuilding the whole list beats patching it: a row's height and the window's fixed size both
+    // follow the set, and a cancel from here must not leave the row of a timer that is gone.
+    while (QLayoutItem *item = m_layout->takeAt(0)) {
+        if (QWidget *widget = item->widget()) {
+            widget->deleteLater();
+        }
+        delete item;
+    }
+    m_countdowns.clear();
+
+    QWidget *content = nullptr;
     if (timers.isEmpty()) {
         auto *empty = new QLabel(i18n("No active timers."), this);
         empty->setAlignment(Qt::AlignCenter);
-        layout->addWidget(empty);
+        m_layout->addWidget(empty);
+        content = empty;
     } else {
         auto *rows = new QWidget;
         auto *rowLayout = new QVBoxLayout(rows);
@@ -62,22 +89,27 @@ ReminderListDialog::ReminderListDialog(const QList<Remindme::TimerInfo> &timers,
         // window allows is clipped (and shown as a tooltip).
         scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
         scroll->setMinimumWidth(qMin(rows->sizeHint().width(), Remindme::dialogMaxWidth));
-        layout->addWidget(scroll);
+        m_layout->addWidget(scroll);
+        content = scroll;
     }
+    // A child added to an already visible window stays hidden until shown, and a hidden item is left
+    // out of the layout's hint: without this the rebuilt content measured 0 and the window collapsed
+    // to its margins on the first update.
+    content->show();
 
-    // A fixed size, in both directions: on Wayland KWin ignores a client's minimum once the user
-    // drags an edge and clamps to its own 150 px floor instead, so a window that opens shorter than
-    // that could be grown and then never brought back. A fixed-size window cannot be dragged at all.
-    // A list too long for the screen scrolls inside it.
-    layout->activate();
+    // The fixed size follows the rebuilt content, capped by the screen and the shared limits.
+    m_layout->activate();
+    m_layout->activate();
     const QScreen *screen = QGuiApplication::primaryScreen();
     const int cap = screen ? screen->availableGeometry().height() / Remindme::dialogMaxScreenHeightShare : 0;
-    const QSize content = layout->sizeHint();
-    setWindowFlag(Qt::MSWindowsFixedSizeDialogHint);
-    setFixedSize(qMin(qMax(Remindme::dialogMinWidth, content.width()), Remindme::dialogMaxWidth), cap > 0 ? qMin(content.height(), cap) : content.height());
+    const QSize contentHint = m_layout->sizeHint();
+    setFixedSize(qMin(qMax(Remindme::dialogMinWidth, contentHint.width()), Remindme::dialogMaxWidth),
+                 cap > 0 ? qMin(contentHint.height(), cap) : contentHint.height());
 
-    m_tick.setSingleShot(true);
-    connect(&m_tick, &QTimer::timeout, this, &ReminderListDialog::refreshCountdowns);
+    // The rows are new, so their countdowns are too: arm the tick again while the window is showing.
+    if (isVisible()) {
+        refreshCountdowns();
+    }
 }
 
 void ReminderListDialog::showEvent(QShowEvent *event)
@@ -188,17 +220,10 @@ QWidget *ReminderListDialog::makeRow(const Remindme::TimerInfo &timer, bool with
     cancelButton->setIcon(QIcon::fromTheme(QString::fromLatin1(Remindme::cancelActionIconName)));
     layout->addWidget(cancelButton);
 
-    // The row goes away once acted on: a cancelled timer is no longer waiting here, and leaving
-    // it would show a timer that no longer matches the engine.
-    const auto dropRow = [this, row]() {
-        row->deleteLater();
-        if (--m_rowCount <= 0) {
-            close();
-        }
-    };
-    connect(cancelButton, &QPushButton::clicked, this, [this, timer, dropRow]() {
+    // Only ask: the engine's change signal rebuilds this list, so a failed cancellation keeps the
+    // row (the timer is still waiting) instead of hiding a timer that survived.
+    connect(cancelButton, &QPushButton::clicked, this, [this, timer]() {
         Q_EMIT cancelRequested(timer);
-        dropRow();
     });
     return row;
 }

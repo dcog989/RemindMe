@@ -37,6 +37,8 @@ Q_SIGNALS:
 private:
     void presentDialog(const Remindme::TimerInfo &timer);
     void presentSound(const Remindme::TimerInfo &timer);
+    // Re-reads the engine's timer set into the open overview, closing it when nothing is left.
+    void refreshReminders();
     void emitFinishedIfIdle();
 
     RemindmeEngine &m_engine;

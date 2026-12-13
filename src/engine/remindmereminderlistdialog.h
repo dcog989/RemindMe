@@ -12,6 +12,7 @@
 class QLabel;
 class QShowEvent;
 class QHideEvent;
+class QVBoxLayout;
 
 // One window for every timer still waiting, opened from "rme list". Read-only except for
 // "Cancel timer", so the whole set is visible at once.
@@ -22,6 +23,10 @@ class ReminderListDialog : public QDialog
 public:
     // nowMs is the engine's clock, so the countdown reads the same time source as the timers.
     explicit ReminderListDialog(const QList<Remindme::TimerInfo> &timers, std::function<qint64()> nowMs, QWidget *parent = nullptr);
+
+    // Rebuilds the rows from the current timer set. The window stays open and keeps its place, so a
+    // timer created or cancelled elsewhere shows up (or goes) while the user is watching.
+    void setTimers(const QList<Remindme::TimerInfo> &timers);
 
 Q_SIGNALS:
     // Emitted when "Cancel timer" drops that timer. Closing the window keeps every timer running.
@@ -43,7 +48,7 @@ private:
         QPointer<QLabel> label;
     };
 
-    int m_rowCount = 0;
+    QVBoxLayout *m_layout = nullptr;
     QList<Countdown> m_countdowns;
     std::function<qint64()> m_nowMs;
     QTimer m_tick;

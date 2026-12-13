@@ -32,6 +32,26 @@ AlarmPresenter::AlarmPresenter(RemindmeEngine &engine, QObject *parent)
             dialog->close();
         }
     });
+    // The overview is a live view: a timer created, cancelled or snoozed elsewhere must show up (or
+    // go) while the window stays open, instead of keeping the snapshot it was opened with.
+    connect(&m_engine, &RemindmeEngine::timerCountChanged, this, [this]() {
+        refreshReminders();
+    });
+}
+
+void AlarmPresenter::refreshReminders()
+{
+    if (!m_reminders) {
+        return;
+    }
+    const QList<Remindme::TimerInfo> timers = m_engine.list();
+    // An overview whose last timer went away closes, exactly as it did when its final row was
+    // cancelled; an empty window would only hold the process up.
+    if (timers.isEmpty()) {
+        m_reminders->close();
+        return;
+    }
+    m_reminders->setTimers(timers);
 }
 
 void AlarmPresenter::presentExpiry(const Remindme::TimerInfo &timer)
@@ -62,11 +82,9 @@ void AlarmPresenter::presentReminders(const QList<Remindme::TimerInfo> &timers)
     // so the presenter never reports "nothing on screen" while this window is still open.
     ++m_openDialogCount;
     connect(dialog, &ReminderListDialog::cancelRequested, this, [this](const Remindme::TimerInfo &timer) {
-        // The row is dropped whether or not the dismissal was saved; if it was not, rebuild the
-        // overview from the engine so it does not hide a timer that is still running.
-        if (!m_engine.cancel(timer.id)) {
-            m_engine.showReminders();
-        }
+        // A failed save leaves the timer in the engine, and the count-change refresh then keeps its
+        // row, so there is nothing to undo here.
+        m_engine.cancel(timer.id);
     });
     connect(dialog, &QObject::destroyed, this, [this]() {
         --m_openDialogCount;

@@ -180,6 +180,23 @@ private Q_SLOTS:
         QCOMPARE(engine->list().size(), 2);
     }
 
+    void testReminderOverviewTracksNewTimers()
+    {
+        const auto first = engine->create(10 * 60, QStringLiteral("first"));
+        QVERIFY(first.has_value());
+        presenter->presentReminders({*first});
+        ReminderListDialog *dialog = visibleDialogs<ReminderListDialog>().constFirst();
+        QCOMPARE(dialog->findChildren<QPushButton *>().size(), 1);
+
+        // A timer created from KRunner while the window is open must appear in it, in place rather
+        // than as a second window.
+        const auto second = engine->create(20 * 60, QStringLiteral("second"));
+        QVERIFY(second.has_value());
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        QCOMPARE(visibleDialogs<ReminderListDialog>().size(), 1);
+        QCOMPARE(dialog->findChildren<QPushButton *>().size(), 2);
+    }
+
     void testReminderOverviewClosesWithTheLastRow()
     {
         const auto only = engine->create(10 * 60, QStringLiteral("only"));
