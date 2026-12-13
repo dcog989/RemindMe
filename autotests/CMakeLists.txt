@@ -34,6 +34,7 @@ target_include_directories(remindmeautostarttest PRIVATE ${REMINDME_ENGINE_DIR})
 ecm_add_test(remindmeintegrationtest.cpp TEST_NAME remindmeintegrationtest LINK_LIBRARIES Qt6::Test Qt6::DBus KF6::Runner KF6::ConfigCore)
 target_compile_definitions(remindmeintegrationtest PRIVATE
     REMINDME_DBUS_SERVICE_NAME="${REMINDME_DBUS_SERVICE_NAME}"
+    REMINDME_NOTIFYRC_PATH="${CMAKE_SOURCE_DIR}/data/krunner-remindme.notifyrc"
 )
 krunner_configure_test(remindmeintegrationtest krunner-remindme
     DESKTOP_FILE ${REMINDME_DESKTOP_FILE}

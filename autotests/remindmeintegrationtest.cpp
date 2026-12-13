@@ -137,6 +137,12 @@ private Q_SLOTS:
         serviceFile.write(content.toUtf8());
         serviceFile.close();
 
+        // Make the shipped notification event visible to the helper (its XDG_DATA_HOME points at
+        // stateDir). Without it KNotifications treats the alarm event as unconfigured and closes it
+        // immediately, so the headless alarm would be acknowledged before its real Action= applies.
+        QDir().mkpath(stateDir->path() + QStringLiteral("/knotifications6"));
+        QVERIFY(QFile::copy(QStringLiteral(REMINDME_NOTIFYRC_PATH), stateDir->path() + QStringLiteral("/knotifications6/krunner-remindme.notifyrc")));
+
         dbusDaemon = new QProcess(this);
         QProcessEnvironment daemonEnv = QProcessEnvironment::systemEnvironment();
         daemonEnv.insert(QStringLiteral("XDG_DATA_HOME"), stateDir->path());
@@ -492,7 +498,9 @@ private Q_SLOTS:
         QTRY_COMPARE_WITH_TIMEOUT(activeTimerCount(), 0, 5000);
 
         // Presentation is what acknowledges the headless alarm: if the engine-to-presenter wiring
-        // were missing, the fired entry would still be listed as a ringing row.
+        // were missing, the fired entry would still be listed as a ringing row. The sound event is
+        // sound-only, so the presenter's bounded guard releases it after a few seconds when
+        // KNotifications reports no close.
         const auto sawRingingRow = [this]() {
             for (const QueryMatch &match : query(QStringLiteral("rme cancel"))) {
                 if (match.text().startsWith(QLatin1String("Ringing:"))) {
@@ -501,7 +509,7 @@ private Q_SLOTS:
             }
             return false;
         };
-        QTRY_VERIFY_WITH_TIMEOUT(!sawRingingRow(), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(!sawRingingRow(), 15000);
     }
 
     void testSecondInstanceKeepsState()

@@ -3,6 +3,7 @@
 #include "remindmealarmnotification.h"
 #include "remindmeengine.h"
 #include "remindmereminderlistdialog.h"
+#include "testdeadlinescheduler.h"
 
 #include <KConfig>
 
@@ -29,6 +30,10 @@ class RemindmeAlarmPresenterTest : public QObject
     Q_OBJECT
 
     std::unique_ptr<QTemporaryDir> tempDir;
+    // Pinned so the overdue line ("due N minutes ago") is deterministic; the scheduler must
+    // outlive the engine it is injected into.
+    qint64 fakeNowMs = 0;
+    std::unique_ptr<TestDeadlineScheduler> scheduler;
     std::unique_ptr<RemindmeEngine> engine;
     std::unique_ptr<AlarmPresenter> presenter;
 
@@ -60,12 +65,25 @@ class RemindmeAlarmPresenterTest : public QObject
         }
     }
 
+    static bool mentionsOverdue(const QWidget *dialog)
+    {
+        for (const QLabel *label : dialog->findChildren<QLabel *>()) {
+            if (label->text().contains(QStringLiteral("overdue"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 private Q_SLOTS:
     void init()
     {
         tempDir = std::make_unique<QTemporaryDir>();
         QVERIFY(tempDir->isValid());
-        engine = std::make_unique<RemindmeEngine>(nullptr, tempDir->filePath(QStringLiteral("timers.json")));
+        scheduler = std::make_unique<TestDeadlineScheduler>([this]() {
+            return fakeNowMs;
+        });
+        engine = std::make_unique<RemindmeEngine>(nullptr, tempDir->filePath(QStringLiteral("timers.json")), scheduler.get());
         presenter = std::make_unique<AlarmPresenter>(*engine);
     }
 
@@ -201,6 +219,21 @@ private Q_SLOTS:
         QVERIFY(dialogs.constFirst()->height() <= QGuiApplication::primaryScreen()->availableGeometry().height());
     }
 
+    void testLateAlarmShowsTheOverdueLine()
+    {
+        // An alarm that surfaces well after its deadline says when it was due, so a warning missed
+        // during a suspend is not mistaken for one that fired on time.
+        presenter->presentExpiry(TimerInfo{.id = 1, .deadline = fakeNowMs - 2 * 60 * 1000, .message = QStringLiteral("tea")});
+        QVERIFY(mentionsOverdue(visibleDialogs<RemindmeAlarmDialog>().constFirst()));
+    }
+
+    void testTimelyAlarmHasNoOverdueLine()
+    {
+        // Ordinary scheduling jitter must not read as a missed alarm.
+        presenter->presentExpiry(TimerInfo{.id = 1, .deadline = fakeNowMs - 30 * 1000, .message = QStringLiteral("tea")});
+        QVERIFY(!mentionsOverdue(visibleDialogs<RemindmeAlarmDialog>().constFirst()));
+    }
+
     void testDismissButtonAcknowledgesTheAlarm()
     {
         const auto created = engine->create(60, QStringLiteral("tea"));
@@ -259,6 +292,7 @@ private Q_SLOTS:
         }
         presenter.reset();
         engine.reset();
+        scheduler.reset();
         tempDir.reset();
     }
 };
