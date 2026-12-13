@@ -68,6 +68,8 @@ private Q_SLOTS:
         QCOMPARE(RemindmeAutostart::execArgument(QStringLiteral("/opt/100%")), QStringLiteral("\"/opt/100%%\""));
         // Double quotes and backslashes are escaped for the spec's quoted form
         QCOMPARE(RemindmeAutostart::execArgument(QStringLiteral("a\"b\\c")), QStringLiteral("\"a\\\"b\\\\c\""));
+        // A dollar sign and a backtick are special inside quotes too and need the same backslash
+        QCOMPARE(RemindmeAutostart::execArgument(QStringLiteral("/opt/a$b`c")), QStringLiteral("\"/opt/a\\$b\\`c\""));
     }
 
     void testInactiveDoesNotCreateEntry()
