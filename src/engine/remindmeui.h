@@ -10,8 +10,10 @@
 
 namespace Remindme
 {
-// Size shared by the alarm window and the reminder overview: one width floor and cap, and a height
-// cap as a share of the screen for long content, so the two windows cannot drift apart.
+// Window widths: the reminder overview floors at dialogMinWidth so its rows never look cramped,
+// while the alarm window sizes to its own content, since one word plus its buttons would otherwise
+// sit beside a blank column. Both cap at dialogMaxWidth, and long content caps the height at a share
+// of the screen.
 constexpr int dialogMinWidth = 480;
 constexpr int dialogMaxWidth = 640;
 constexpr int dialogMaxScreenHeightShare = 2;

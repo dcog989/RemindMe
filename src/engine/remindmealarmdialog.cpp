@@ -53,6 +53,9 @@ RemindmeAlarmDialog::RemindmeAlarmDialog(const Remindme::TimerInfo &timer, qint6
     setWindowTitle(i18n("RemindMe timer finished"));
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding);
+    // The same gap as the padding, so the message does not sit on the button row below it; the style
+    // default leaves almost none between a scroll area's last line and the controls.
+    layout->setSpacing(Remindme::dialogPadding);
 
     // Message and overdue line on top, the controls in a row below, so a long description never
     // squeezes the snooze/dismiss row.
@@ -119,14 +122,12 @@ RemindmeAlarmDialog::RemindmeAlarmDialog(const Remindme::TimerInfo &timer, qint6
     layout->addWidget(m_saveFailure);
 
     // Fixed to its content, like the overview: a fixed-size window cannot be dragged into KWin's
-    // 150 px floor and never opens with empty space. The width is whatever the widest row needs and
-    // the height follows the wrapped text, capped by the scroll area above. The shared width floor
-    // applies only when there is text to fill it: a controls-only alarm opens at the width of its
-    // buttons instead of with a blank column beside them.
+    // 150 px floor and never opens with empty space. The width is whatever the widest row needs, no
+    // shared floor: one word plus the buttons would otherwise sit beside a blank column. The height
+    // follows the wrapped text, capped by the scroll area above.
     layout->activate();
     setWindowFlag(Qt::MSWindowsFixedSizeDialogHint);
-    const int widthFloor = hasText ? Remindme::dialogMinWidth : 0;
-    const int contentWidth = qMin(qMax(layout->sizeHint().width(), widthFloor), Remindme::dialogMaxWidth);
+    const int contentWidth = qMin(layout->sizeHint().width(), Remindme::dialogMaxWidth);
     if (scroll) {
         // The scroll area's own hint is a fixed default (several times taller than one line), so
         // the window would open with empty space under a short message. Size it to the wrapped
