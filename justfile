@@ -238,6 +238,11 @@ tidy preset="user" *args:
         {{ args }}
 
 #----------------------------------------------------------------------
+# Print the project version from its single source, project() in CMakeLists.txt.
+version:
+    sed -n 's/^project(remindme VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt
+
+#----------------------------------------------------------------------
 # Lint workflows with actionlint and zizmor (auditor persona); missing tools are skipped, as in
 # `lint`, so the default check does not fail on a machine without them.
 workflows:

@@ -31,8 +31,8 @@ if [ -z "$runtime" ]; then
   exit 1
 fi
 
-# Single source of truth for the version: the project() declaration.
-version="$(sed -n 's/^project(remindme VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)"
+# Single source of truth for the version: project() in CMakeLists.txt, read by `just version`.
+version="$(just version)"
 if [ -z "$version" ]; then
   echo "could not read the version from project() in CMakeLists.txt" >&2
   exit 1

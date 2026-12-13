@@ -25,7 +25,7 @@ jobs:
           tool: just
       - name: Check the tag matches the project version
         run: |
-          version="$(sed -n 's/^project(remindme VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)"
+          version="$(just version)"
           if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
             echo "tag ${GITHUB_REF_NAME} does not match project version v${version}: run 'cog bump'" >&2
             exit 1
