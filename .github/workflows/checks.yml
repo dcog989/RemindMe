@@ -1,0 +1,58 @@
+#
+# The checks every push and every release runs: lint, format, tests, build, ASan, Release and
+# clang-tidy on Arch Linux (the reference platform). Callable so ci.yml and release.yml validate
+# the same set and a release cannot ship a tree these checks have not passed.
+
+name: Checks
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  # Arch Linux Archive snapshot. Pinned together with the container digest below to make CI
+  # reproducible: the digest fixes the base image, this fixes the package versions. Bump both
+  # in the same commit when refreshing.
+  ARCHIVE_DATE: "2026/10/07"
+
+jobs:
+  check:
+    name: Lint, format, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container: archlinux@sha256:2fd1ae548076c67bcd41098ddd44e799058010e8d55f085d453dbb890e706860
+    steps:
+      - name: Pin the package snapshot
+        run: |
+          # shellcheck disable=SC2016 # $repo/$arch are pacman's, not the shell's
+          printf 'Server = https://archive.archlinux.org/repos/%s/$repo/os/$arch\n' "$ARCHIVE_DATE" > /etc/pacman.d/mirrorlist
+      - name: Install dependencies
+        run: |
+          # archive.archlinux.org intermittently stalls and pacman then aborts the whole
+          # transaction ("Operation too slow"). Partial downloads resume, so retry it.
+          for attempt in 1 2 3; do
+            pacman -Syu --noconfirm --needed \
+              base-devel cmake ninja git just clang \
+              qt6-base krunner kcoreaddons ki18n knotifications kconfig \
+              extra-cmake-modules typos shellcheck shfmt yamllint taplo-cli yamlfmt && exit 0
+            printf 'pacman attempt %s failed; retrying\n' "$attempt" >&2
+            sleep 20
+          done
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Mark the workspace as a safe git directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      # The justfile owns the check set; running it here keeps CI and `just check-release` from drifting.
+      - name: Check
+        run: just check-release
+      - name: AddressSanitizer
+        run: just test asan
+      - name: Release build and test
+        run: just test release
+      # `clang` also ships clang-tidy and run-clang-tidy; reuse the user-preset build tree.
+      - name: Static analysis
+        run: just tidy

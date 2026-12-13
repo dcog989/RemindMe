@@ -37,9 +37,17 @@ jobs:
           name: kde-store-payload
           path: dist/*.tar.gz
 
+  # The payload job only compiles. Run the same checks a push runs, so a tag whose commit never
+  # passed CI (hand-pushed, or pushed before the branch build finished) cannot publish.
+  checks:
+    name: Lint, format, test and build
+    uses: ./.github/workflows/checks.yml # zizmor: ignore[self-repository] -- $/ is newer than the pinned actionlint
+    permissions:
+      contents: read
+
   release:
     name: Publish release
-    needs: payload
+    needs: [payload, checks]
     permissions:
       contents: write # gh release create/upload needs it
     runs-on: ubuntu-latest
