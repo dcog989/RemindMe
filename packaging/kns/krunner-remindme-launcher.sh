@@ -56,7 +56,7 @@ for dir in applications icons knotifications6 locale; do
   fi
 done
 
-if command -v ldd >/dev/null 2>&1 && ldd "$binary" 2>/dev/null | grep -q 'not found'; then
+if command -v ldd >/dev/null 2>&1 && [[ $(ldd "$binary" 2>/dev/null) == *"not found"* ]]; then
   notify "RemindMe: libraries the plugin needs are missing:"$'\n'"$(ldd "$binary" | grep 'not found')"
   exit 1
 fi
