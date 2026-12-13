@@ -1,6 +1,6 @@
 # RemindMe
 
-A KDE Plasma 6 KRunner timer / reminder plugin: create timers with optional message; tray icon shows active timers; list, snooze, and cancel timers from KRunner.
+A KDE Plasma 6 KRunner reminder plugin: create timers / alarms with optional message; tray icon shows active timers; list, snooze, and cancel from KRunner.
 
 ![screenshot 1](assets/screen-1.webp)
 ![screenshot 2](assets/screen-2.webp)
@@ -65,7 +65,7 @@ A ringing alarm can be listed by `rme list` and `rme cancel`.
 
 Snooze the alarm for 1 minute default or increase with spinner.
 
-Active alarms can be viewed from the tray icon, either click to open *Active timers* window or hover for tooltip to show end time and time remaining.
+Active timers can be viewed from the tray icon: click it to open the *Active timers* window, or hover it for a tooltip with the next deadline and the time remaining.
 
 | Input          | Meaning                             |
 | -------------- | ----------------------------------- |
@@ -86,8 +86,7 @@ Active alarms can be viewed from the tray icon, either click to open *Active tim
 Requirements: C++20 compiler, CMake 3.29+, Qt 6.9+, KDE Frameworks 6.9+, Extra CMake Modules 6.9+, `gettext` and `just`. Tests also need Qt `Test`. `just package` needs podman or docker; `just release` needs `cog`.
 
 ```sh
-just                      # Verify the repo: lint, format check, tests, build and workflow lint.
-just check-release        # lint, format check, tests and build; CI adds ASan, Release, clang-tidy.
+just                      # Verify the repo: lint, format check, tests, build and workflows.
 just test asan            # AddressSanitizer suite.
 just format               # Format C++ sources and shell scripts in place.
 just install              # build and install the user preset.

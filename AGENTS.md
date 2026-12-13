@@ -40,6 +40,7 @@ remindme/
 │   │   ├── timerfddeadlinescheduler.{h,cpp} # timerfd (realtime) scheduler
 │   │   ├── qtimerdeadlinescheduler.{h,cpp}  # QTimer + wall-clock sweep (timerfd fallback)
 │   │   ├── remindmetime.{h,cpp}         # duration parser
+│   │   ├── remindmeui.h                 # shared look: dialog sizes, padding, cancel icon, scroll area
 │   │   ├── remindmealarmdialog.{h,cpp}  # Snooze/Dismiss window
 │   │   ├── remindmealarmnotification.{h,cpp} # shared alarm KNotification factory
 │   │   ├── remindmealarmpresenter.{h,cpp} # dialog/sound presentation + lifetime
@@ -54,6 +55,7 @@ remindme/
 │   ├── plasma-runner-remindme.desktop   # DBus2 runner metadata
 │   ├── krunner-remindme.desktop         # application entry KWin matches the alarm window against
 │   └── krunner-remindme.notifyrc
+├── assets/                              # README screenshots
 ├── autotests/                           # ctest: remindmetimetest, remindmeenginetest, remindmeadaptertest, remindmeautostarttest, deadlineschedulertest, remindmealarmpresentertest, remindmetrayicontest, remindmeintegrationtest
 ├── po/                                  # translation extraction (Messages.sh)
 ├── packaging/                           # install.sh / uninstall.sh / package.sh / restart-krunner.sh / preset-args.sh
@@ -73,12 +75,12 @@ remindme/
 - Static analysis: `just tidy` (clang-tidy, config in `.clang-tidy`).
 - Git hooks: `lefthook.yml`; install once with `lefthook install`. Pre-commit formats/lints, `commit-msg` runs `cog verify`, pre-push runs `just check`.
 - Releases: `cog bump --auto` (`cog.toml`) bumps the `project()` version in `CMakeLists.txt` (the single version source of truth), updates `CHANGELOG.md`, then `post_bump_hooks` push the branch and tag. The Release workflow builds the store payload and publishes the GitHub release; the KDE Store upload stays manual.
-- CI: `.github/workflows/ci.yml` (Arch container: lint, format, test, build, ASan, Release, clang-tidy) and `.github/workflows/release.yml` (payload + release on a tag).
+- CI: `.github/workflows/checks.yml` holds the checks (Arch container: lint, format, test, build, ASan, Release, clang-tidy); `ci.yml` calls it and adds the workflow lint, `release.yml` calls it too and publishes the payload and the GitHub release on a tag.
 
 ### Rules
 
 - Keep one executable: the timer engine, the `org.kde.krunner1` D-Bus runner adaptor and the alarm window live in the same process. Do not reintroduce a compiled KRunner plugin, a client/marshalling layer, a second target or a helper process.
-- Tooling is committed at the repo root (`CMakePresets.json`, `justfile`, `lefthook.yml`, `cog.toml`, `.clang-format`, `.clang-tidy`, `.yamllint`, `.editorconfig`, `_typos.toml`). Keep it working when targets or file types change; don't add a second task runner or hook manager.
+- Tooling is committed at the repo root (`CMakePresets.json`, `justfile` + `format.just`, `lefthook.yml`, `cog.toml`, `.clang-format`, `.clang-tidy`, `.yamllint`, `.yamlfmt`, `.taplo.toml`, `.editorconfig`, `_typos.toml`). Keep it working when targets or file types change; don't add a second task runner or hook manager.
 - Commit messages follow Conventional Commits (`cog verify`). Do not bypass hooks (`--no-verify`).
 - Follow KRunner/KF6 DBus-runner conventions: `#pragma once`, `QDBusAbstractAdaptor`, `QStringLiteral`, `i18n()`. The runner is a D-Bus service (`io.github.dcog989.remindme`), not a compiled plugin.
 - Use ECM install-dir variables (`KDE_INSTALL_*`) rather than hardcoded paths, so user- and system-prefix installs both work.
