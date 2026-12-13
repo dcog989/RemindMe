@@ -121,12 +121,14 @@ RemindmeAlarmDialog::RemindmeAlarmDialog(const Remindme::TimerInfo &timer, qint6
     layout->addWidget(m_saveFailureLabel);
 
     // Fixed to its content, like the overview: a fixed-size window cannot be dragged into KWin's
-    // 150 px floor and never opens with empty space. The width is whatever the widest row needs
-    // (the snooze/dismiss row is always present) and the height follows the wrapped text, capped by
-    // the scroll area above.
+    // 150 px floor and never opens with empty space. The width is whatever the widest row needs and
+    // the height follows the wrapped text, capped by the scroll area above. The shared width floor
+    // applies only when there is text to fill it: a controls-only alarm opens at the width of its
+    // buttons instead of with a blank column beside them.
     layout->activate();
     setWindowFlag(Qt::MSWindowsFixedSizeDialogHint);
-    const int contentWidth = qBound(Remindme::dialogMinWidth, layout->sizeHint().width(), Remindme::dialogMaxWidth);
+    const int widthFloor = hasText ? Remindme::dialogMinWidth : 0;
+    const int contentWidth = qMin(qMax(layout->sizeHint().width(), widthFloor), Remindme::dialogMaxWidth);
     if (scroll) {
         // The scroll area's own hint is a fixed default (several times taller than one line), so
         // the window would open with empty space under a short message. Size it to the wrapped
