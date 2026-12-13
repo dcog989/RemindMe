@@ -238,7 +238,17 @@ tidy preset="user" *args:
         {{ args }}
 
 #----------------------------------------------------------------------
-# Lint workflows with actionlint and zizmor (auditor persona).
+# Lint workflows with actionlint and zizmor (auditor persona); missing tools are skipped, as in
+# `lint`, so the default check does not fail on a machine without them.
 workflows:
-    actionlint
-    zizmor --offline --persona=auditor .github/workflows
+    #!/usr/bin/env bash
+    set -uo pipefail
+    status=0
+    have() { command -v "$1" >/dev/null 2>&1; }
+    step() { printf '==> %s\n' "$*"; "$@" || status=1; }
+    skip() { printf -- '--- skip: %s\n' "$*"; }
+
+    if have actionlint; then step actionlint; else skip "actionlint"; fi
+    if have zizmor; then step zizmor --offline --persona=auditor .github/workflows; else skip "zizmor"; fi
+
+    exit "$status"
