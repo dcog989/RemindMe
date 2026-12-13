@@ -582,6 +582,24 @@ private Q_SLOTS:
         QCOMPARE(engine->list().size(), 0);
     }
 
+    void testShowRemindersListsSoonestFirst()
+    {
+        // The overview lists the soonest deadline first; QMap iteration alone would list by id.
+        const TimerInfo last = engine->create(30 * 60, QStringLiteral("last")).value();
+        const TimerInfo first = engine->create(5 * 60, QStringLiteral("first")).value();
+        const TimerInfo middle = engine->create(10 * 60, QStringLiteral("middle")).value();
+
+        QSignalSpy spy(engine.data(), &RemindmeEngine::remindersRequested);
+        engine->showReminders();
+
+        QCOMPARE(spy.count(), 1);
+        const auto requested = spy.constFirst().constFirst().value<QList<TimerInfo>>();
+        QCOMPARE(requested.size(), 3);
+        QCOMPARE(requested.at(0).id, first.id);
+        QCOMPARE(requested.at(1).id, middle.id);
+        QCOMPARE(requested.at(2).id, last.id);
+    }
+
     void testExpiryOrderIsById()
     {
         // QMap iteration is id-ordered, so equal-deadline alarms fire (and their dialogs stack)
