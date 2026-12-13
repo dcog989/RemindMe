@@ -211,7 +211,7 @@ private Q_SLOTS:
             }
         }
         QCOMPARE(dueLines.size(), 2);
-        QCOMPARE(dueLines.constFirst(), QStringLiteral("Due %1.").arg(Remindme::formatReminderTime(QDateTime::fromMSecsSinceEpoch(sooner->deadline), false)));
+        QCOMPARE(dueLines.constFirst(), QStringLiteral("Due %1").arg(Remindme::formatReminderTime(QDateTime::fromMSecsSinceEpoch(sooner->deadline), false)));
     }
 
     void testReminderOverviewClosesWithTheLastRow()

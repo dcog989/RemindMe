@@ -163,7 +163,7 @@ void ReminderListDialog::refreshCountdowns()
             continue; // its row was cancelled
         }
         const qint64 remainingMs = countdown.deadline - now;
-        countdown.label->setText(i18n("%1 remaining.", Remindme::formatRemainingTime(remainingMs)));
+        countdown.label->setText(i18n("%1 remaining", Remindme::formatRemainingTime(remainingMs)));
         nextTickMs = std::min(nextTickMs, Remindme::countdownTickMs(remainingMs));
         // A shorter countdown can be wider ("10 minutes" grows into "9 minutes and 59 seconds"), and
         // the window is fixed-size: widen it rather than clip the new text. Only the countdown label
@@ -208,7 +208,7 @@ QWidget *ReminderListDialog::makeRow(const Remindme::TimerInfo &timer, bool with
         badge->setPixmap(appIcon.pixmap(QSize(rowIconSize, rowIconSize), text->devicePixelRatioF()));
         dueRow->addWidget(badge);
     }
-    auto *dueLabel = new QLabel(i18n("Due %1.", Remindme::formatReminderTime(QDateTime::fromMSecsSinceEpoch(timer.deadline), false)), text);
+    auto *dueLabel = new QLabel(i18n("Due %1", Remindme::formatReminderTime(QDateTime::fromMSecsSinceEpoch(timer.deadline), false)), text);
     dueLabel->setTextFormat(Qt::PlainText);
     dueRow->addWidget(dueLabel);
     // The row is as wide as the text column; without this, the surplus would be split between the
@@ -216,7 +216,7 @@ QWidget *ReminderListDialog::makeRow(const Remindme::TimerInfo &timer, bool with
     dueRow->addStretch(1);
     textLayout->addLayout(dueRow);
 
-    auto *countdownLabel = new QLabel(i18n("%1 remaining.", Remindme::formatRemainingTime(timer.deadline - m_nowMs())), text);
+    auto *countdownLabel = new QLabel(i18n("%1 remaining", Remindme::formatRemainingTime(timer.deadline - m_nowMs())), text);
     countdownLabel->setTextFormat(Qt::PlainText);
     textLayout->addWidget(countdownLabel);
     m_countdowns.append({.deadline = timer.deadline, .label = countdownLabel});
