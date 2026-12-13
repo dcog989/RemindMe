@@ -44,8 +44,9 @@ private:
     RemindmeEngine &m_engine;
     // Open alarm windows keyed by timer id, so a second presentation for the same timer replaces
     // its window instead of stacking a duplicate. QPointer nulls itself when the WA_DeleteOnClose
-    // dialog is destroyed.
-    QHash<int, QPointer<RemindmeAlarmDialog>> m_dialogs;
+    // dialog is destroyed. Stored as the base type: the entry is compared from inside destroyed(),
+    // where the dialog's own type is already gone, so casting to it there would read a dead object.
+    QHash<int, QPointer<QWidget>> m_dialogs;
     // The reminder overview, replaced rather than stacked when reminders are requested again.
     QPointer<ReminderListDialog> m_reminders;
     // An expired timer was already moved to the engine's fired set, so the open window alone keeps

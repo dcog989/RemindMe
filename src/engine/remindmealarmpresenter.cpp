@@ -28,7 +28,7 @@ AlarmPresenter::AlarmPresenter(RemindmeEngine &engine, QObject *parent)
     // A cancellation from KRunner ("rme cancel ...") acknowledges the alarm, so its window must not
     // keep ringing for a timer the engine no longer has.
     connect(&m_engine, &RemindmeEngine::timerRemoved, this, [this](qint32 id) {
-        if (RemindmeAlarmDialog *dialog = m_dialogs.value(id)) {
+        if (auto *dialog = qobject_cast<RemindmeAlarmDialog *>(m_dialogs.value(id).data())) {
             dialog->close();
         }
     });
@@ -118,7 +118,7 @@ void AlarmPresenter::presentDialog(const Remindme::TimerInfo &timer)
     // The dialog shows the message and loops the alarm sound until the user snoozes or dismisses
     // it (see RemindmeAlarmDialog).
     auto *dialog = new RemindmeAlarmDialog(timer, m_engine.nowMs());
-    const QPointer<RemindmeAlarmDialog> previous = m_dialogs.value(timer.id);
+    const QPointer<QWidget> previous = m_dialogs.value(timer.id);
     m_dialogs.insert(timer.id, dialog);
     // Count before closing the previous window: its later destruction decrements the count again,
     // so the presenter never reports "nothing on screen" while this timer still has a window.
@@ -147,6 +147,8 @@ void AlarmPresenter::presentDialog(const Remindme::TimerInfo &timer)
     // window is already stored under the same id by the time the old one dies, so the entry is
     // removed only while it still points at this window: comparing the pointer works inside
     // destroyed(), where the QPointer has not been nulled yet (QWidget emits it before ~QObject).
+    // The stored pointer is a QWidget, so this comparison never casts down to the dialog type while
+    // that part of the object is already being torn down.
     connect(dialog, &QObject::destroyed, this, [this, id = timer.id, dialog]() {
         if (m_dialogs.value(id) == dialog) {
             m_dialogs.remove(id);
