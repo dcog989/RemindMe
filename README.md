@@ -1,6 +1,6 @@
 # RemindMe
 
-A KDE Plasma 6 KRunner timer plugin: create timers with optional message; tray icon shows active timers; list, snooze, and cancel timers from KRunner.
+A KDE Plasma 6 KRunner timer / reminder plugin: create timers with optional message; tray icon shows active timers; list, snooze, and cancel timers from KRunner.
 
 ![screenshot 1](assets/screen-1.webp)
 ![screenshot 2](assets/screen-2.webp)
@@ -30,17 +30,28 @@ krunner-plugininstaller install ~/.local/share/krunner-sources/remindme-<version
 pkill -f '[k]runner-remindme'; systemctl --user restart plasma-krunner.service
 ```
 
-Don't delete the folder after installing. KRunner starts RemindMe from it.
+Keep the extracted folder: the D-Bus service runs the launcher inside it.
 
 ### Uninstall
 
-Uninstall the plugin from *Get New Plugins…*, then restart KRunner. Timers are stored separately: they stay in `~/.local/share/krunner-remindme`, delete that directory to start empty.
+Uninstall the plugin from *Get New Plugins…*, then restart KRunner. That removes only the runner entry, so delete what the launcher copied as well:
+
+```sh
+rm -rf ~/.local/libexec/remindme \
+    ~/.local/share/applications/krunner-remindme.desktop \
+    ~/.local/share/icons/hicolor/scalable/apps/io.github.dcog989.remindme.svg \
+    ~/.local/share/knotifications6/krunner-remindme.notifyrc \
+    ~/.local/share/locale/*/LC_MESSAGES/krunner_remindme.mo \
+    ~/.config/autostart/krunner-remindme.desktop
+```
+
+Timers are stored separately: they stay in `~/.local/share/krunner-remindme`, delete that directory to start empty.
 
 ---
 
 ## Usage
 
-Trigger words: `remindme` or `rme`.
+Launch with `remindme` or `rme`:
 
 | Action                | Query                 |
 | --------------------- | --------------------- |
@@ -54,7 +65,7 @@ A ringing alarm can be listed by `rme list` and `rme cancel`.
 
 Snooze the alarm for 1 minute default or increase with spinner.
 
-Active alarms can be viewed from the tray icon, either click to open *Active timers* window or hover for tooltip.
+Active alarms can be viewed from the tray icon, either click to open *Active timers* window or hover for tooltip to show end time and time remaining.
 
 | Input          | Meaning                             |
 | -------------- | ----------------------------------- |
