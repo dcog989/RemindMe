@@ -169,12 +169,7 @@ private Q_SLOTS:
         QCOMPARE(dialog->height(), dialog->minimumHeight());
 
         // Acting on a timer drops its row and cancels the timer; the overview stays open for the rest.
-        for (QPushButton *button : dialog->findChildren<QPushButton *>()) {
-            if (button->text() == QStringLiteral("Cancel timer")) {
-                button->click();
-                break;
-            }
-        }
+        clickButton(dialog, QStringLiteral("Cancel timer"));
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
         QCOMPARE(dialog->findChildren<QPushButton *>().size(), 2);
         QVERIFY(presenter->isPresenting());

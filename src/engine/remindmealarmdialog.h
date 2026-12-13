@@ -5,7 +5,7 @@
 #include "remindmeui.h"
 #include "timerinfo.h"
 
-class QLabel;
+class KMessageWidget;
 
 namespace Remindme
 {
@@ -43,5 +43,5 @@ Q_SIGNALS:
     void dismissRequested();
 
 private:
-    QLabel *m_saveFailureLabel = nullptr;
+    KMessageWidget *m_saveFailure = nullptr;
 };

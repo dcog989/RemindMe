@@ -26,7 +26,7 @@ include(CheckPIESupported)
 include(FeatureSummary)
 
 find_package(Qt6 6.9 REQUIRED COMPONENTS Core DBus Widgets)
-find_package(KF6 6.9 REQUIRED COMPONENTS CoreAddons I18n Notifications Config)
+find_package(KF6 6.9 REQUIRED COMPONENTS CoreAddons I18n Notifications Config WidgetsAddons)
 
 # Without this, POSITION_INDEPENDENT_CODE adds -fPIE but not -pie to the link line, and a non-PIE
 # binary links copy relocations against Qt's protected data symbols, which the loader rejects

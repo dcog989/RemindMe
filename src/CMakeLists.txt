@@ -56,6 +56,7 @@ target_link_libraries(krunner-remindme PRIVATE
     KF6::I18n
     KF6::Notifications
     KF6::ConfigCore
+    KF6::WidgetsAddons
 )
 
 install(TARGETS krunner-remindme DESTINATION ${KDE_INSTALL_LIBEXECDIR_KF})

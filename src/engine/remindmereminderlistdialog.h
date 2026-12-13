@@ -10,6 +10,7 @@
 #include "timerinfo.h"
 
 class QLabel;
+class QEvent;
 class QShowEvent;
 class QHideEvent;
 class QVBoxLayout;
@@ -36,6 +37,8 @@ Q_SIGNALS:
 protected:
     void showEvent(QShowEvent *event) override;
     void hideEvent(QHideEvent *event) override;
+    // Keeps a description's tooltip only while its label is too narrow for the text.
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
     // withSeparator draws the divider below the row, so only the gaps between reminders get one.

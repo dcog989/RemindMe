@@ -1,10 +1,12 @@
 #pragma once
 
+#include <QFrame>
+#include <QScrollArea>
 #include <QString>
 
-// The look both RemindMe windows share: sizes, padding, the cancel icon and message formatting.
-// Anything the alarm window, the timer overview and the runner's action list must agree on lives
-// here, so no window can drift away from the others.
+// The look both RemindMe windows share: sizes, padding, the cancel icon, the scrolling container and
+// message formatting. Anything the alarm window, the timer overview and the runner's action list
+// must agree on lives here, so no window can drift away from the others.
 
 namespace Remindme
 {
@@ -27,5 +29,19 @@ inline constexpr char cancelActionIconName[] = "dialog-close";
 inline QString messageToolTip(const QString &message)
 {
     return QStringLiteral("<p>%1</p>").arg(message.toHtmlEscaped());
+}
+
+// The scrolling container both windows put their text in. No frame: the window padding already
+// separates the text from the edge, and a theme-drawn line inside it would pull a scroll bar off the
+// edge the user drags it along. Never a horizontal bar: content that does not fit is clipped, and
+// the whole text stays in its tooltip.
+inline QScrollArea *makeScrollArea(QWidget *content, QWidget *parent)
+{
+    auto *scroll = new QScrollArea(parent);
+    scroll->setWidgetResizable(true);
+    scroll->setWidget(content);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    return scroll;
 }
 }

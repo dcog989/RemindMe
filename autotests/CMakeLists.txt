@@ -10,7 +10,7 @@ target_include_directories(remindmeenginetest PRIVATE ${REMINDME_ENGINE_DIR})
 
 # The runner protocol without the bus: match grammar, id round trip, action scoping and the
 # ringing-alarm rows. The end-to-end suite below covers the same calls through KRunner.
-ecm_add_test(remindmeadaptertest.cpp TEST_NAME remindmeadaptertest LINK_LIBRARIES Qt6::Test Qt6::DBus KF6::CoreAddons KF6::I18n)
+ecm_add_test(remindmeadaptertest.cpp TEST_NAME remindmeadaptertest LINK_LIBRARIES Qt6::Test Qt6::DBus Qt6::Widgets KF6::CoreAddons KF6::I18n)
 target_compile_definitions(remindmeadaptertest PRIVATE
     REMINDME_APP_ID="${REMINDME_APP_ID}"
 )
@@ -49,7 +49,7 @@ krunner_configure_test(remindmeintegrationtest krunner-remindme
 # The alarm presenter decides the process's right to exit from its open-window count; a wrong count
 # drops a live alarm or keeps the process alive. Drives the windowed path (the sound path needs a
 # notification service).
-ecm_add_test(remindmealarmpresentertest.cpp TEST_NAME remindmealarmpresentertest LINK_LIBRARIES Qt6::Test Qt6::Widgets KF6::CoreAddons KF6::I18n KF6::Notifications KF6::ConfigCore)
+ecm_add_test(remindmealarmpresentertest.cpp TEST_NAME remindmealarmpresentertest LINK_LIBRARIES Qt6::Test Qt6::Widgets KF6::CoreAddons KF6::I18n KF6::Notifications KF6::ConfigCore KF6::WidgetsAddons)
 target_compile_definitions(remindmealarmpresentertest PRIVATE
     REMINDME_NOTIFYRC_PATH="${REMINDME_NOTIFYRC_FILE}"
 )

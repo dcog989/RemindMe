@@ -1,7 +1,7 @@
 #include "remindmereminderlistdialog.h"
 
 #include <QDateTime>
-#include <QFont>
+#include <QEvent>
 #include <QFrame>
 #include <QGuiApplication>
 #include <QHBoxLayout>
@@ -42,7 +42,6 @@ ReminderListDialog::ReminderListDialog(const QList<Remindme::TimerInfo> &timers,
     setAttribute(Qt::WA_DeleteOnClose);
     setWindowTitle(i18n("RemindMe active timers"));
     m_layout = new QVBoxLayout(this);
-    m_layout->setContentsMargins(Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding);
 
     // A fixed size, in both directions: on Wayland KWin ignores a client's minimum once the user
     // drags an edge and clamps to its own 150 px floor instead, so a window that opens shorter than
@@ -72,23 +71,27 @@ void ReminderListDialog::setTimers(QList<Remindme::TimerInfo> timers)
     }
     m_countdowns.clear();
 
+    // The list runs to the window's right edge so its scroll bar sits there, where the user looks for
+    // it; the rows then carry that right padding themselves. The empty state has nothing to scroll,
+    // so it keeps the shared padding on all four sides.
+    const bool listScrolls = !timers.isEmpty();
+    m_layout->setContentsMargins(Remindme::dialogPadding, Remindme::dialogPadding, listScrolls ? 0 : Remindme::dialogPadding, Remindme::dialogPadding);
+
     QWidget *content = nullptr;
     // The scrolled rows, when there are any. QScrollArea reports a hint bounded to a fixed number of
     // text lines, shorter than a long list and than the screen cap below, so the window is sized from
     // the rows' own hint instead: their labels never wrap, so it is the real height.
     QWidget *rows = nullptr;
     if (timers.isEmpty()) {
-        m_layout->setContentsMargins(Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding);
         auto *empty = new QLabel(i18n("No active timers."), this);
         empty->setAlignment(Qt::AlignCenter);
+        empty->setForegroundRole(QPalette::PlaceholderText);
         m_layout->addWidget(empty);
         content = empty;
     } else {
-        // The list runs to the window's right edge so its scroll bar sits there, where the user looks
-        // for it; the right padding moves inside the rows to keep the content clear of the bar.
-        m_layout->setContentsMargins(Remindme::dialogPadding, Remindme::dialogPadding, 0, Remindme::dialogPadding);
         rows = new QWidget;
         auto *rowLayout = new QVBoxLayout(rows);
+        // The right padding the dialog gives up for the scroll bar, so the rows stay clear of it.
         rowLayout->setContentsMargins(0, 0, Remindme::dialogPadding, 0);
         // Each row brings its own divider gap, so the list adds none between rows.
         rowLayout->setSpacing(0);
@@ -99,15 +102,9 @@ void ReminderListDialog::setTimers(QList<Remindme::TimerInfo> timers)
         // Surplus height goes below the rows instead of being spread between them.
         rowLayout->addStretch();
 
-        auto *scroll = new QScrollArea(this);
-        scroll->setWidgetResizable(true);
-        scroll->setWidget(rows);
-        // No frame: the theme's line would sit inside the scroll bar and pull it off the edge.
-        scroll->setFrameShape(QFrame::NoFrame);
         // The rows' size hint is exact because their labels do not wrap: the window opens wide and
-        // tall enough to show them all. Rows never scroll sideways; a message longer than the
-        // window allows is clipped (and shown as a tooltip).
-        scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        // tall enough to show them all.
+        auto *scroll = Remindme::makeScrollArea(rows, this);
         scroll->setMinimumWidth(qMin(rows->sizeHint().width(), Remindme::dialogMaxWidth));
         m_layout->addWidget(scroll);
         content = scroll;
@@ -142,6 +139,18 @@ void ReminderListDialog::hideEvent(QHideEvent *event)
 {
     m_tick.stop();
     QDialog::hideEvent(event);
+}
+
+bool ReminderListDialog::eventFilter(QObject *watched, QEvent *event)
+{
+    if (event->type() == QEvent::Resize) {
+        if (auto *label = qobject_cast<QLabel *>(watched)) {
+            // Labels never wrap, so a message wider than its column is cut off; only then is the
+            // tooltip the one place the whole text stays readable. A message that fits needs none.
+            label->setToolTip(label->sizeHint().width() > label->width() ? Remindme::messageToolTip(label->text()) : QString());
+        }
+    }
+    return QDialog::eventFilter(watched, event);
 }
 
 void ReminderListDialog::refreshCountdowns()
@@ -215,14 +224,13 @@ QWidget *ReminderListDialog::makeRow(const Remindme::TimerInfo &timer, bool with
     auto *descriptionLabel = new QLabel(timer.message.isEmpty() ? i18n("No description") : timer.message, text);
     descriptionLabel->setTextFormat(Qt::PlainText);
     if (!timer.message.isEmpty()) {
-        descriptionLabel->setToolTip(Remindme::messageToolTip(timer.message));
+        // No tooltip yet: eventFilter() adds it only while the text does not fit, so hovering a
+        // message that is fully visible stays quiet.
+        descriptionLabel->installEventFilter(this);
     }
-    // Italic sets the description apart from the due line above it.
-    QFont descriptionFont = descriptionLabel->font();
-    descriptionFont.setItalic(true);
-    descriptionLabel->setFont(descriptionFont);
+    // The style's placeholder colour, not a font of its own, so a hint reads as an absence (same as
+    // the empty state) and follows the theme's light or dark palette.
     if (timer.message.isEmpty()) {
-        // The style's placeholder colour, so the hint reads as an absence rather than a message.
         descriptionLabel->setForegroundRole(QPalette::PlaceholderText);
     }
     textLayout->addWidget(descriptionLabel);
@@ -237,10 +245,13 @@ QWidget *ReminderListDialog::makeRow(const Remindme::TimerInfo &timer, bool with
         rowLayout->addWidget(separator);
     }
 
+    // A regular button, like the alarm window's controls, with the same theme icon as KRunner's
+    // cancel action for a timer, so cancelling reads the same in both places (the theme draws it as
+    // a red X where it treats it as a negative action). The name says which timer it drops.
     auto *cancelButton = new QPushButton(i18n("Cancel timer"), content);
-    // The same theme icon as KRunner's cancel action for a timer, so cancelling reads the same in
-    // both places (the theme draws it as a red X where it treats it as a negative action).
     cancelButton->setIcon(QIcon::fromTheme(QString::fromLatin1(Remindme::cancelActionIconName)));
+    cancelButton->setAccessibleName(i18n("Cancel timer #%1", timer.id));
+    cancelButton->setToolTip(cancelButton->accessibleName());
     layout->addWidget(cancelButton);
 
     // Only ask: the engine's change signal rebuilds this list, so a failed cancellation keeps the

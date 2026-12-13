@@ -2,7 +2,6 @@
 
 #include <QDate>
 #include <QDateTime>
-#include <QFrame>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -18,6 +17,7 @@
 
 #include <KFormat>
 #include <KLocalizedString>
+#include <KMessageWidget>
 
 #include "remindmealarmnotification.h"
 #include "remindmeengine.h"
@@ -87,11 +87,7 @@ RemindmeAlarmDialog::RemindmeAlarmDialog(const Remindme::TimerInfo &timer, qint6
         }
         textLayout->addStretch();
 
-        scroll = new QScrollArea(this);
-        scroll->setWidgetResizable(true);
-        scroll->setWidget(text);
-        scroll->setFrameShape(QFrame::NoFrame);
-        scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        scroll = Remindme::makeScrollArea(text, this);
         if (const QScreen *screen = QGuiApplication::primaryScreen()) {
             scroll->setMaximumHeight(screen->availableGeometry().height() / Remindme::dialogMaxScreenHeightShare);
         }
@@ -114,12 +110,13 @@ RemindmeAlarmDialog::RemindmeAlarmDialog(const Remindme::TimerInfo &timer, qint6
     layout->addLayout(controls);
 
     // Hidden until a save fails: the fixed size below is computed without it, so it only takes
-    // space when there is something to say.
-    m_saveFailureLabel = new QLabel(this);
-    m_saveFailureLabel->setTextFormat(Qt::PlainText);
-    m_saveFailureLabel->setWordWrap(true);
-    m_saveFailureLabel->hide();
-    layout->addWidget(m_saveFailureLabel);
+    // space when there is something to say. A message widget marks the line as a problem instead of
+    // leaving it to read like ordinary body text.
+    m_saveFailure = new KMessageWidget(this);
+    m_saveFailure->setMessageType(KMessageWidget::Warning);
+    m_saveFailure->setText(i18n("Could not save the timer. The alarm is still pending."));
+    m_saveFailure->hide();
+    layout->addWidget(m_saveFailure);
 
     // Fixed to its content, like the overview: a fixed-size window cannot be dragged into KWin's
     // 150 px floor and never opens with empty space. The width is whatever the widest row needs and
@@ -169,13 +166,13 @@ RemindmeAlarmDialog::RemindmeAlarmDialog(const Remindme::TimerInfo &timer, qint6
 
 void RemindmeAlarmDialog::showSaveFailure()
 {
-    if (m_saveFailureLabel->isVisible()) {
+    if (m_saveFailure->isVisible()) {
         return;
     }
-    m_saveFailureLabel->setText(i18n("Could not save the timer. The alarm is still pending."));
-    m_saveFailureLabel->show();
+    m_saveFailure->show();
     // The fixed size was computed without this line; grow the height to fit it, keeping the width.
+    // The message wraps, so its height follows the window width, not its own hint.
     layout()->invalidate();
     layout()->activate();
-    setFixedSize(width(), layout()->sizeHint().height());
+    setFixedSize(width(), layout()->hasHeightForWidth() ? heightForWidth(width()) : layout()->sizeHint().height());
 }
