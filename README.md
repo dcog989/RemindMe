@@ -30,8 +30,6 @@ krunner-plugininstaller install ~/.local/share/krunner-sources/remindme-<version
 pkill -f '[k]runner-remindme'; systemctl --user restart plasma-krunner.service
 ```
 
-Keep the extracted folder: the D-Bus service runs the launcher inside it.
-
 ### Uninstall
 
 Uninstall the plugin from *Get New Plugins…*, then restart KRunner. That removes only the runner entry, so delete what the launcher copied as well:
