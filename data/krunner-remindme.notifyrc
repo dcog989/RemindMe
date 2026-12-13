@@ -11,3 +11,8 @@ IconName=io.github.dcog989.remindme
 Action=Sound
 # Resolved against the user's configured sound theme (same event name as the timer applet)
 Sound=alarm-clock-elapsed
+
+[Event/autostart]
+Name=RemindMe cannot start at login
+Comment=Shown once when the login entry cannot be written, so a timer may be lost at logout
+IconName=io.github.dcog989.remindme

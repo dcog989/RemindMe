@@ -13,7 +13,11 @@ public:
     // The directory is overridable so tests can isolate the entry; the default is the user autostart dir.
     explicit RemindmeAutostart(QString autostartDir = {});
 
-    void setActive(bool active);
+    // Enables or hides the entry, rewriting it only when the active state, the install prefix or the
+    // translated name changed. False means the entry is not in the requested state (no writable
+    // autostart location, directory or write failure), so a pending timer would not be relaunched
+    // at the next login and the host can tell the user.
+    bool setActive(bool active);
 
     // Formats a path as a single Exec argument per the Desktop Entry spec: double-quoted, with
     // the characters special inside quotes backslash-escaped and '%' doubled (field-code escape;

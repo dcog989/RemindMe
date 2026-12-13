@@ -275,10 +275,12 @@ private Q_SLOTS:
 
     void testNotifyrcDefinesTheAlarmEvent()
     {
-        // The event id lives in the code and in the installed notifyrc. A rename in one of them
+        // The event ids live in the code and in the installed notifyrc. A rename in one of them
         // makes KNotification fall back to an event with no configured sound.
         KConfig notifyrc(QStringLiteral(REMINDME_NOTIFYRC_PATH), KConfig::SimpleConfig);
-        QVERIFY(notifyrc.hasGroup(QStringLiteral("Event/%1").arg(QString::fromLatin1(Remindme::alarmEventId))));
+        for (const char *eventId : {Remindme::alarmEventId, Remindme::autostartEventId}) {
+            QVERIFY(notifyrc.hasGroup(QStringLiteral("Event/%1").arg(QString::fromLatin1(eventId))));
+        }
     }
 
     // A failed assertion would otherwise leave a window behind for the next test to find.

@@ -9,6 +9,7 @@
 #include <KLocalizedString>
 
 #include "remindmeadaptor.h"
+#include "remindmealarmnotification.h"
 #include "remindmealarmpresenter.h"
 #include "remindmeautostart.h"
 #include "remindmeengine.h"
@@ -99,9 +100,19 @@ int main(int argc, char **argv)
     // at every login. The initial call reconciles a leftover enabled entry after a hard shutdown
     // that left no timer behind.
     RemindmeAutostart autostart;
-    autostart.setActive(!engine.isEmpty() || engine.hasPendingAlarms());
-    QObject::connect(&engine, &RemindmeEngine::timerCountChanged, &engine, [&autostart](int timerCount) {
-        autostart.setActive(timerCount > 0);
+    // Without the entry a timer still running when the session ends never rings, so report a failed
+    // write once instead of only logging it; the next count change retries the write anyway.
+    bool autostartFailureReported = false;
+    const auto syncAutostart = [&autostart, &autostartFailureReported, &app](bool active) {
+        if (autostart.setActive(active) || autostartFailureReported) {
+            return;
+        }
+        autostartFailureReported = true;
+        Remindme::notifyAutostartFailure(&app);
+    };
+    syncAutostart(!engine.isEmpty() || engine.hasPendingAlarms());
+    QObject::connect(&engine, &RemindmeEngine::timerCountChanged, &engine, [&syncAutostart](int timerCount) {
+        syncAutostart(timerCount > 0);
     });
 
     // Owns alarm/reminder presentation and tracks whether anything is still on screen.

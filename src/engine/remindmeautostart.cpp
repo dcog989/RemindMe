@@ -35,41 +35,54 @@ RemindmeAutostart::RemindmeAutostart(QString autostartDir)
     : m_autostartDir(std::move(autostartDir))
 {
     if (m_autostartDir.isEmpty()) {
-        m_autostartDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/autostart");
+        // Without a writable config location there is nowhere legal to write; leave the entry path
+        // empty instead of falling back to a root-relative "/autostart" and report it from setActive().
+        const QString configHome = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        if (configHome.isEmpty()) {
+            return;
+        }
+        m_autostartDir = configHome + QStringLiteral("/autostart");
     }
     m_entryPath = m_autostartDir + QLatin1Char('/') + s_entryName;
 }
 
-void RemindmeAutostart::setActive(bool active)
+bool RemindmeAutostart::setActive(bool active)
 {
+    if (m_entryPath.isEmpty()) {
+        qWarning() << "No writable autostart directory; cannot write" << s_entryName;
+        return false;
+    }
+
     const QString exec = execArgument(QCoreApplication::applicationFilePath());
+    const QString name = i18n("RemindMe Timer");
     const bool hidden = !active;
 
     // Do not create an entry just to hide it: a user who never had a timer does not need the
     // file, and it would show up as an unused item in System Settings.
     if (!active && !QFile::exists(m_entryPath)) {
-        return;
+        return true;
     }
 
     KDesktopFile file(m_entryPath);
     // Skip rewriting only when the entry already matches everything that depends on the active
-    // state or the install prefix. Comparing Hidden alone would keep a stale Exec after the
-    // helper is reinstalled to another prefix.
+    // state, the install prefix or the current UI language. Comparing Hidden alone would keep a
+    // stale Exec after the helper is reinstalled to another prefix, or a stale Name after the user
+    // changes the desktop language.
     if (QFile::exists(m_entryPath)) {
         const KConfigGroup existing = file.desktopGroup();
-        if (existing.readEntry("Hidden", false) == hidden && existing.readEntry("Exec", QString()) == exec) {
-            return;
+        if (existing.readEntry("Hidden", false) == hidden && existing.readEntry("Exec", QString()) == exec && existing.readEntry("Name", QString()) == name) {
+            return true;
         }
     }
 
     if (!QDir().mkpath(m_autostartDir)) {
         qWarning() << "Could not create autostart directory" << m_autostartDir;
-        return;
+        return false;
     }
 
     KConfigGroup group = file.desktopGroup();
     group.writeEntry("Type", QStringLiteral("Application"));
-    group.writeEntry("Name", i18n("RemindMe Timer"));
+    group.writeEntry("Name", name);
     group.writeEntry("Comment", i18n("Start, list and cancel timers"));
     group.writeEntry("Icon", QStringLiteral("io.github.dcog989.remindme"));
     group.writeEntry("Exec", exec);
@@ -77,5 +90,7 @@ void RemindmeAutostart::setActive(bool active)
     group.writeEntry("Hidden", hidden);
     if (!file.sync()) {
         qWarning() << "Could not write autostart entry" << m_entryPath;
+        return false;
     }
+    return true;
 }

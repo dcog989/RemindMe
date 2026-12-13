@@ -50,7 +50,7 @@ private Q_SLOTS:
     void testEnableWritesRunnableEntry()
     {
         RemindmeAutostart autostart(tempDir->path());
-        autostart.setActive(true);
+        QVERIFY(autostart.setActive(true));
 
         QVERIFY(QFile::exists(entryPath()));
         QCOMPARE(hidden(true), false); // enabled
@@ -119,6 +119,36 @@ private Q_SLOTS:
         const QString exec = result.desktopGroup().readEntry("Exec");
         QVERIFY(exec != QStringLiteral("\"/old/prefix/krunner-remindme\""));
         QVERIFY(exec.startsWith(QLatin1Char('"')));
+    }
+
+    void testStaleNameIsRewritten()
+    {
+        // The entry's name is translated when it is written, so a change of the desktop language
+        // must rewrite it too; otherwise System Settings keeps the old spelling for good.
+        RemindmeAutostart autostart(tempDir->path());
+        QVERIFY(autostart.setActive(true));
+
+        KDesktopFile file(entryPath());
+        KConfigGroup group = file.desktopGroup();
+        group.writeEntry("Name", QStringLiteral("Old name"));
+        QVERIFY(file.sync());
+
+        QVERIFY(autostart.setActive(true));
+
+        KDesktopFile result(entryPath());
+        QCOMPARE(result.desktopGroup().readEntry("Name"), i18n("RemindMe Timer"));
+    }
+
+    void testWriteFailureIsReported()
+    {
+        // A directory that cannot be created (its parent is a regular file) leaves no entry, so a
+        // pending timer would never be relaunched; the caller must learn that, not just the log.
+        QFile blocker(tempDir->path() + QStringLiteral("/blocker"));
+        QVERIFY(blocker.open(QIODevice::WriteOnly));
+        blocker.close();
+
+        RemindmeAutostart autostart(blocker.fileName() + QStringLiteral("/autostart"));
+        QVERIFY(!autostart.setActive(true));
     }
 
     void testDisableHidesEntry()
