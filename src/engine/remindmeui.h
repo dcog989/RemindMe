@@ -12,7 +12,7 @@ namespace Remindme
 // cap as a share of the screen for long content, so the two windows cannot drift apart.
 constexpr int dialogMinWidth = 480;
 constexpr int dialogMaxWidth = 640;
-constexpr int dialogMaxScreenHeightShare = 3;
+constexpr int dialogMaxScreenHeightShare = 2;
 
 // Padding inside both UI windows, roomier than the style's dialog margin so the content keeps a
 // clear gap to the frame. Every dialog applies it to its top-level layout.

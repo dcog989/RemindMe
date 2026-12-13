@@ -30,6 +30,9 @@ namespace
 {
 // Logical size of the icon that badges each row's due line, matching the text height beside it.
 constexpr int rowIconSize = 16;
+// Gap above and below the divider between two reminders, so it reads as a separator instead of
+// hugging the description line above it.
+constexpr int dividerGap = 10;
 }
 
 ReminderListDialog::ReminderListDialog(const QList<Remindme::TimerInfo> &timers, std::function<qint64()> nowMs, QWidget *parent)
@@ -70,14 +73,25 @@ void ReminderListDialog::setTimers(QList<Remindme::TimerInfo> timers)
     m_countdowns.clear();
 
     QWidget *content = nullptr;
+    // The scrolled rows, when there are any. QScrollArea reports a hint bounded to a fixed number of
+    // text lines, shorter than a long list and than the screen cap below, so the window is sized from
+    // the rows' own hint instead: their labels never wrap, so it is the real height.
+    QWidget *rows = nullptr;
     if (timers.isEmpty()) {
+        m_layout->setContentsMargins(Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding, Remindme::dialogPadding);
         auto *empty = new QLabel(i18n("No active timers."), this);
         empty->setAlignment(Qt::AlignCenter);
         m_layout->addWidget(empty);
         content = empty;
     } else {
-        auto *rows = new QWidget;
+        // The list runs to the window's right edge so its scroll bar sits there, where the user looks
+        // for it; the right padding moves inside the rows to keep the content clear of the bar.
+        m_layout->setContentsMargins(Remindme::dialogPadding, Remindme::dialogPadding, 0, Remindme::dialogPadding);
+        rows = new QWidget;
         auto *rowLayout = new QVBoxLayout(rows);
+        rowLayout->setContentsMargins(0, 0, Remindme::dialogPadding, 0);
+        // Each row brings its own divider gap, so the list adds none between rows.
+        rowLayout->setSpacing(0);
         for (qsizetype i = 0; i < timers.size(); ++i) {
             // A separator between two reminders only, never above the first or below the last.
             rowLayout->addWidget(makeRow(timers.at(i), i + 1 < timers.size()));
@@ -88,6 +102,8 @@ void ReminderListDialog::setTimers(QList<Remindme::TimerInfo> timers)
         auto *scroll = new QScrollArea(this);
         scroll->setWidgetResizable(true);
         scroll->setWidget(rows);
+        // No frame: the theme's line would sit inside the scroll bar and pull it off the edge.
+        scroll->setFrameShape(QFrame::NoFrame);
         // The rows' size hint is exact because their labels do not wrap: the window opens wide and
         // tall enough to show them all. Rows never scroll sideways; a message longer than the
         // window allows is clipped (and shown as a tooltip).
@@ -106,7 +122,7 @@ void ReminderListDialog::setTimers(QList<Remindme::TimerInfo> timers)
     m_layout->activate();
     const QScreen *screen = QGuiApplication::primaryScreen();
     const int cap = screen ? screen->availableGeometry().height() / Remindme::dialogMaxScreenHeightShare : 0;
-    const QSize contentHint = m_layout->sizeHint();
+    const QSize contentHint = rows ? rows->sizeHint().grownBy(m_layout->contentsMargins()) : m_layout->sizeHint();
     setFixedSize(qMin(qMax(Remindme::dialogMinWidth, contentHint.width()), Remindme::dialogMaxWidth),
                  cap > 0 ? qMin(contentHint.height(), cap) : contentHint.height());
 
@@ -158,7 +174,10 @@ QWidget *ReminderListDialog::makeRow(const Remindme::TimerInfo &timer, bool with
 {
     auto *row = new QWidget(this);
     auto *rowLayout = new QVBoxLayout(row);
-    rowLayout->setContentsMargins(0, 0, 0, 0);
+    // The divider owns the whole gap between two rows (the list keeps no spacing of its own), so it
+    // gets a gap above and the same one below via the row's bottom margin.
+    rowLayout->setContentsMargins(0, 0, 0, withSeparator ? dividerGap : 0);
+    rowLayout->setSpacing(dividerGap);
 
     auto *content = new QWidget(row);
     auto *layout = new QHBoxLayout(content);
