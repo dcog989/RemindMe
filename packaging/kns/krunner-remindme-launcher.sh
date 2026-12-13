@@ -26,7 +26,10 @@ if [ ! -x "$payload" ]; then
 fi
 
 mkdir -p "$(dirname "$binary")"
-install -m 755 "$payload" "$binary"
+# Never write the target in place: it is a running executable, so overwriting it fails with
+# ETXTBSY, and an interrupted copy would leave a truncated binary every later start trips over.
+install -m 755 "$payload" "$binary.new"
+mv -f "$binary.new" "$binary"
 
 # The staged app entry names the build prefix; point it at this copy so the alarm window's
 # window matching and task manager entry stay right. Quote it exactly like
@@ -61,4 +64,7 @@ if command -v ldd >/dev/null 2>&1 && [[ $(ldd "$binary" 2>/dev/null) == *"not fo
   exit 1
 fi
 
-exec "$binary"
+# Run in the foreground instead of exec: when the helper cannot start at all (a system older than
+# the build image, so its glibc or Qt is too old) the dynamic loader's message only reaches the
+# journal, and the user is left with a plugin that silently does nothing.
+"$binary" || notify "RemindMe: the timer helper could not start (exit code $?). It may need newer system libraries than this system provides."
