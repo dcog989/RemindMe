@@ -73,6 +73,12 @@ class RemindmeIntegrationTest : public KRunner::AbstractRunnerTest
         return listTimers().size();
     }
 
+    // Backups of the state file made when a corrupt or unreadable file is moved aside.
+    QStringList stateBackups() const
+    {
+        return QDir(stateDir->path() + QStringLiteral("/krunner-remindme")).entryList(QStringList{QStringLiteral("timers.json*.bak")}, QDir::Files, QDir::Name);
+    }
+
     // Starts a timer through the runner and returns its engine id.
     int createTimer(const QString &term, const QString &message = QString())
     {
@@ -520,10 +526,14 @@ private Q_SLOTS:
         QVERIFY(id >= 1);
         const QString statePath = stateDir->path() + QStringLiteral("/krunner-remindme/timers.json");
 
-        QFile before(statePath);
-        QVERIFY(before.open(QIODevice::ReadOnly));
-        const QByteArray beforeBytes = before.readAll();
-        before.close();
+        // An unreadable state file tells the two guards apart: without the instance lock the second
+        // starter loads it, moves it aside as a .bak and fails only on the service name. With the
+        // lock it exits before touching the state at all.
+        QFile corrupt(statePath);
+        QVERIFY(corrupt.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        corrupt.write("not json");
+        corrupt.close();
+        const QStringList backupsBefore = stateBackups();
 
         QProcess second;
         second.setProcessEnvironment(runnerEnv);
@@ -535,7 +545,8 @@ private Q_SLOTS:
 
         QFile after(statePath);
         QVERIFY(after.open(QIODevice::ReadOnly));
-        QCOMPARE(after.readAll(), beforeBytes);
+        QCOMPARE(after.readAll(), QByteArray("not json"));
+        QCOMPARE(stateBackups(), backupsBefore);
         QCOMPARE(activeTimerCount(), 1);
     }
 
