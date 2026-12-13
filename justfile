@@ -34,6 +34,30 @@ changelog at:
 check: check-release workflows
 
 #----------------------------------------------------------------------
+# Install into a throwaway prefix and prove every file a run needs landed there.
+check-install preset="release": (build preset)
+    #!/usr/bin/env bash
+    set -euo pipefail
+    prefix=$(mktemp -d)
+    trap 'rm -rf "$prefix"' EXIT
+    # --prefix moves the destinations only: the generated Exec lines still name the configured
+    # prefix, so this checks where files land, not what they point at.
+    cmake --install build/{{ preset }} --prefix "$prefix"
+    missing() {
+        echo "the install tree is missing $1" >&2
+        exit 1
+    }
+    for file in share/krunner/dbusplugins/plasma-runner-remindme.desktop \
+                share/applications/krunner-remindme.desktop \
+                share/icons/hicolor/scalable/apps/io.github.dcog989.remindme.svg \
+                share/knotifications6/krunner-remindme.notifyrc \
+                share/dbus-1/services/io.github.dcog989.remindme.service; do
+        [ -e "$prefix/$file" ] || missing "$file"
+    done
+    [ -n "$(find "$prefix" -type f -name krunner-remindme -perm -u+x -print -quit)" ] || missing "an executable krunner-remindme"
+    [ -n "$(find "$prefix" -type f -name 'krunner_remindme.mo' -print -quit)" ] || missing "a compiled catalogue"
+
+#----------------------------------------------------------------------
 # Lint, format check, tests and build.
 check-release: lint format-check test
 

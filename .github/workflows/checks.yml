@@ -53,6 +53,10 @@ jobs:
         run: just test asan
       - name: Release build and test
         run: just test release
+      # Installing is what the release and the store payload actually do; a wrong install
+      # destination passes every other check.
+      - name: Install layout
+        run: just check-install release
       # `clang` also ships clang-tidy and run-clang-tidy; reuse the user-preset build tree.
       - name: Static analysis
         run: just tidy
