@@ -32,8 +32,8 @@ find_package(KF6 6.9 REQUIRED COMPONENTS CoreAddons I18n Notifications Config)
 check_pie_supported()
 
 # Compile every po/<lang>/*.po to .mo and install it under KDE_INSTALL_LOCALEDIR; dropping a
-# catalogue into po/ is enough to enable a locale. The dev presets skip this
-# (KF_SKIP_PO_PROCESSING) because they do not install translations.
+# catalogue into po/ is enough to enable a locale. Only the asan preset skips this
+# (KF_SKIP_PO_PROCESSING): it never installs, while `just install` does.
 ki18n_install(po)
 
 # The runner metadata is generated from the CMake variables so they cannot drift.
