@@ -53,7 +53,7 @@ void RemindmeTrayIcon::refresh()
     const auto next = std::ranges::min_element(timers, {}, &Remindme::TimerInfo::deadline);
     const qint64 remainingMs = next->deadline - m_engine.nowMs();
     const QString deadline = Remindme::formatReminderTime(QDateTime::fromMSecsSinceEpoch(next->deadline), false);
-    m_icon.setToolTip(i18n("Next reminder: %1", deadline) + QLatin1Char('\n') + i18n("%1 remaining.", Remindme::formatRemainingTime(remainingMs)));
+    m_icon.setToolTip(i18n("Next reminder due %1", deadline) + QLatin1Char('\n') + i18n("%1 remaining", Remindme::formatRemainingTime(remainingMs)));
     if (!m_icon.isVisible()) {
         m_icon.show();
     }
