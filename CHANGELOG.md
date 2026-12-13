@@ -3,6 +3,66 @@
 Version history of notable project changes, using [conventional commits](https://www.conventionalcommits.org/):
 
 - - -
+## v0.6.0 - 2026-12-13
+#### Features
+- (**i18n**) add translation drafts for 12 locales - (53404b3) - dcog989
+- (**time**) accept durations up to 999 days and drop hours from ten days - (7dba615) - dcog989
+- (**ui**) badge timer rows and mark cancel with the action's X - (dc0a2cd) - dcog989
+- (**ui**) show a live countdown in the tray tooltip and timer overview - (7186e0f) - dcog989
+#### Bug Fixes
+- (**alarm**) drop the shared width floor so a short message opens narrow - (fe613f1) - dcog989
+- (**alarm**) track open alarm windows by their base widget type - (d8636a7) - dcog989
+- (**alarm**) drop the width floor from a message-less alarm - (ec46a75) - dcog989
+- (**alarm**) keep the headless alarm releasable and explain failed saves - (b7d8bad) - dcog989
+- (**alarm**) keep the window open when a save fails - (7cbb915) - dcog989
+- (**autostart**) report an unwritable entry and refresh a stale name - (7dfd80b) - dcog989
+- (**build**) install KF6 WidgetsAddons where the code is built - (70cd339) - dcog989
+- (**ci**) install the format tools, pin actionlint and gate releases on the checks - (438544a) - dcog989
+- (**i18n**) translate the autostart failure notification - (3ab95ad) - dcog989
+- (**kns**) report a failed helper start and replace it atomically - (19dd5fc) - dcog989
+- (**lifecycle**) refuse to start without a writable state directory - (042ec57) - dcog989
+- (**list**) put the timer due next at the top of the overview - (2ecfb1c) - dcog989
+- (**list**) keep the open overview in step with the engine's timers - (64f7b09) - dcog989
+- (**overview**) give rows equal divider spacing, flush the scroll bar and raise the height cap - (2294bae) - dcog989
+- (**packaging**) check the payload against the installer config - (9935dca) - dcog989
+- (**packaging**) keep the install manifest out of the build tree - (f1acee4) - dcog989
+- (**packaging**) drop the grep -q pipe race in the store launcher - (a909d0c) - dcog989
+- (**runner**) split the cancel command on any whitespace - (ce46653) - dcog989
+- (**runner**) show plain-text matches unescaped - (2c7c76a) - dcog989
+- (**taplo**) match excludes in nested directories - (3356e33) - dcog989
+- (**time**) land the countdown tick on the wording change - (fc77d90) - dcog989
+- (**time**) cap the reminder message length - (937683f) - dcog989
+- (**tray**) word the tooltip as "Next reminder due <time>" - (dd64635) - dcog989
+- resolve clang-tidy findings in reminder list and engine test - (25c70cb) - dcog989
+#### Documentation
+- (**readme**) keep the archive folder and document the store cleanup - (d8e72f3) - dcog989
+- readme refined - (08640eb) - dcog989
+- bring AGENTS.md and README.md in line with the tree - (1becd49) - dcog989
+#### Tests
+- (**alarm**) cover the overdue notice and the shipped alarm event - (c94e626) - dcog989
+- (**autostart**) pin the dollar and backtick Exec escapes - (3d9bfc3) - dcog989
+- (**engine**) guard the overview's soonest-first order - (956961c) - dcog989
+- (**engine**) guard the rollback paths and the expiry save order - (7d216b9) - dcog989
+- (**integration**) prove the second starter takes no state lock - (d761bf8) - dcog989
+- (**presenter**) cover failed saves and the overview cancel path - (c9c4660) - dcog989
+- (**scheduler**) guard the fallback wall-clock sweep - (28f4d99) - dcog989
+- (**tray**) assert the tooltip follows the countdown tick - (3b2fdde) - dcog989
+#### Build system
+- (**ci**) install into a temporary prefix to prove the layout - (61dda97) - dcog989
+- (**just**) skip workflow linters that are not installed - (6ff8c5b) - dcog989
+- (**presets**) override a cached po skip in the user preset - (78895a7) - dcog989
+- (**presets**) install translations in the user preset - (16d0c38) - dcog989
+- derive the app id from one CMake variable - (fa5b653) - dcog989
+- read the project version through one recipe - (83ee720) - dcog989
+#### Continuous Integration
+- (**release**) extract notes from the committed CHANGELOG - (2c21023) - dcog989
+- disable setup-go module cache - (72a8c44) - dcog989
+- align workflows, hooks and justfile with the scaffold convention - (46eb196) - dcog989
+#### Refactoring
+- (**ui**) put both windows on the shared styling and KDE widgets - (bc3c8d7) - dcog989
+
+- - -
+
 ## v0.5.0 - 2026-11-19
 #### Features
 - (**list**) drop snooze controls from the active-timers window - (7980eb4) - dcog989

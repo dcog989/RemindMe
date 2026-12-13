@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.29)
 
-project(remindme VERSION 0.5.0 LANGUAGES CXX)
+project(remindme VERSION 0.6.0 LANGUAGES CXX)
 
 # Single source of truth for the application id. It is also the D-Bus service KRunner
 # auto-activates, the icon the theme lookup finds and the app id KWin matches the alarm window
