@@ -47,6 +47,14 @@ msgstr "Temporizador finalizado"
 msgid "Your timer has finished"
 msgstr "Su temporizador ha finalizado"
 
+msgid "RemindMe cannot start at login"
+msgstr "RemindMe no puede iniciarse al entrar en la sesión"
+
+msgid ""
+"A pending timer may be lost when you log out. Check that the autostart "
+"folder is writable."
+msgstr "Un temporizador pendiente puede perderse al cerrar la sesión. Compruebe que se pueda escribir en la carpeta de inicio automático."
+
 msgid "RemindMe Timer"
 msgstr "Temporizador de RemindMe"
 
@@ -154,12 +162,3 @@ msgstr "#%1 %2"
 
 msgid "Ringing: #%1"
 msgstr "Sonando: n.º %1"
-
-msgid "RemindMe"
-msgstr "RemindMe"
-
-msgid "Timer reminders"
-msgstr "Recordatorios de temporizador"
-
-msgid "Sound played when a remindme timer expires"
-msgstr "Sonido que se reproduce al finalizar un temporizador de RemindMe"

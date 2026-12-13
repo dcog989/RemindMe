@@ -47,6 +47,14 @@ msgstr "Таймер завершено"
 msgid "Your timer has finished"
 msgstr "Ваш таймер завершився"
 
+msgid "RemindMe cannot start at login"
+msgstr "RemindMe не може запуститися під час входу в сеанс"
+
+msgid ""
+"A pending timer may be lost when you log out. Check that the autostart "
+"folder is writable."
+msgstr "Таймер, що очікує, може бути втрачено під час виходу з сеансу. Перевірте, чи можна записати в теку автозапуску."
+
 msgid "RemindMe Timer"
 msgstr "Таймер RemindMe"
 
@@ -154,12 +162,3 @@ msgstr "#%1 %2"
 
 msgid "Ringing: #%1"
 msgstr "Лунає: #%1"
-
-msgid "RemindMe"
-msgstr "RemindMe"
-
-msgid "Timer reminders"
-msgstr "Нагадування таймера"
-
-msgid "Sound played when a remindme timer expires"
-msgstr "Звук, що відтворюється після завершення таймера RemindMe"

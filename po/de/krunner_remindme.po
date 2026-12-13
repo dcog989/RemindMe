@@ -47,6 +47,14 @@ msgstr "Timer abgelaufen"
 msgid "Your timer has finished"
 msgstr "Ihr Timer ist abgelaufen"
 
+msgid "RemindMe cannot start at login"
+msgstr "RemindMe kann nicht beim Anmelden starten"
+
+msgid ""
+"A pending timer may be lost when you log out. Check that the autostart "
+"folder is writable."
+msgstr "Ein laufender Timer kann beim Abmelden verloren gehen. Prüfen Sie, ob der Autostart-Ordner beschreibbar ist."
+
 msgid "RemindMe Timer"
 msgstr "RemindMe-Timer"
 
@@ -154,12 +162,3 @@ msgstr "#%1 %2"
 
 msgid "Ringing: #%1"
 msgstr "Klingelt: #%1"
-
-msgid "RemindMe"
-msgstr "RemindMe"
-
-msgid "Timer reminders"
-msgstr "Timer-Erinnerungen"
-
-msgid "Sound played when a remindme timer expires"
-msgstr "Ton beim Ablauf eines RemindMe-Timers"

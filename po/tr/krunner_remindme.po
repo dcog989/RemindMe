@@ -47,6 +47,14 @@ msgstr "Zamanlayıcı doldu"
 msgid "Your timer has finished"
 msgstr "Zamanlayıcınız doldu"
 
+msgid "RemindMe cannot start at login"
+msgstr "RemindMe oturum açılışında başlatılamıyor"
+
+msgid ""
+"A pending timer may be lost when you log out. Check that the autostart "
+"folder is writable."
+msgstr "Bekleyen bir zamanlayıcı, oturum kapatılırken kaybolabilir. Otomatik başlatma klasörünün yazılabilir olduğunu denetleyin."
+
 msgid "RemindMe Timer"
 msgstr "RemindMe Zamanlayıcısı"
 
@@ -154,12 +162,3 @@ msgstr "#%1 %2"
 
 msgid "Ringing: #%1"
 msgstr "Çalıyor: #%1"
-
-msgid "RemindMe"
-msgstr "RemindMe"
-
-msgid "Timer reminders"
-msgstr "Zamanlayıcı hatırlatıcıları"
-
-msgid "Sound played when a remindme timer expires"
-msgstr "Bir RemindMe zamanlayıcısı dolduğunda çalınan ses"

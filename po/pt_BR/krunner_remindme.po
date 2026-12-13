@@ -47,6 +47,14 @@ msgstr "Timer finalizado"
 msgid "Your timer has finished"
 msgstr "Seu timer terminou"
 
+msgid "RemindMe cannot start at login"
+msgstr "O RemindMe não pode iniciar ao entrar na sessão"
+
+msgid ""
+"A pending timer may be lost when you log out. Check that the autostart "
+"folder is writable."
+msgstr "Um timer pendente pode ser perdido ao sair da sessão. Verifique se a pasta de inicialização automática permite gravação."
+
 msgid "RemindMe Timer"
 msgstr "Timer do RemindMe"
 
@@ -154,12 +162,3 @@ msgstr "#%1 %2"
 
 msgid "Ringing: #%1"
 msgstr "Tocando: nº %1"
-
-msgid "RemindMe"
-msgstr "RemindMe"
-
-msgid "Timer reminders"
-msgstr "Lembretes de timer"
-
-msgid "Sound played when a remindme timer expires"
-msgstr "Som reproduzido quando um timer do RemindMe termina"

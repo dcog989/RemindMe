@@ -47,6 +47,14 @@ msgstr "计时器已结束"
 msgid "Your timer has finished"
 msgstr "您的计时器已结束"
 
+msgid "RemindMe cannot start at login"
+msgstr "RemindMe 无法在登录时启动"
+
+msgid ""
+"A pending timer may be lost when you log out. Check that the autostart "
+"folder is writable."
+msgstr "注销时等待中的计时器可能会丢失。请检查自动启动文件夹是否可写。"
+
 msgid "RemindMe Timer"
 msgstr "RemindMe 计时器"
 
@@ -154,12 +162,3 @@ msgstr "#%1 %2"
 
 msgid "Ringing: #%1"
 msgstr "正在响：#%1"
-
-msgid "RemindMe"
-msgstr "RemindMe"
-
-msgid "Timer reminders"
-msgstr "计时器提醒"
-
-msgid "Sound played when a remindme timer expires"
-msgstr "RemindMe 计时器到期时播放的声音"

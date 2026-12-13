@@ -47,6 +47,14 @@ msgstr "Timer afgelopen"
 msgid "Your timer has finished"
 msgstr "Je timer is afgelopen"
 
+msgid "RemindMe cannot start at login"
+msgstr "RemindMe kan niet starten bij het inloggen"
+
+msgid ""
+"A pending timer may be lost when you log out. Check that the autostart "
+"folder is writable."
+msgstr "Een wachtende timer kan verloren gaan bij het uitloggen. Controleer of de map voor automatisch starten beschrijfbaar is."
+
 msgid "RemindMe Timer"
 msgstr "RemindMe-timer"
 
@@ -154,12 +162,3 @@ msgstr "#%1 %2"
 
 msgid "Ringing: #%1"
 msgstr "Gaat af: #%1"
-
-msgid "RemindMe"
-msgstr "RemindMe"
-
-msgid "Timer reminders"
-msgstr "Timerherinneringen"
-
-msgid "Sound played when a remindme timer expires"
-msgstr "Geluid dat wordt afgespeeld wanneer een RemindMe-timer afloopt"

@@ -47,6 +47,14 @@ msgstr "タイマー終了"
 msgid "Your timer has finished"
 msgstr "タイマーが終了しました"
 
+msgid "RemindMe cannot start at login"
+msgstr "RemindMe はログイン時に開始できません"
+
+msgid ""
+"A pending timer may be lost when you log out. Check that the autostart "
+"folder is writable."
+msgstr "ログアウト時に待機中のタイマーが失われる可能性があります。自動起動フォルダーに書き込めることを確認してください。"
+
 msgid "RemindMe Timer"
 msgstr "RemindMe タイマー"
 
@@ -154,12 +162,3 @@ msgstr "#%1 %2"
 
 msgid "Ringing: #%1"
 msgstr "鳴っています: #%1"
-
-msgid "RemindMe"
-msgstr "RemindMe"
-
-msgid "Timer reminders"
-msgstr "タイマーのリマインダー"
-
-msgid "Sound played when a remindme timer expires"
-msgstr "RemindMe タイマーが期限切れになると再生されるサウンド"

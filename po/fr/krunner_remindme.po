@@ -47,6 +47,14 @@ msgstr "Minuteur terminé"
 msgid "Your timer has finished"
 msgstr "Votre minuteur est terminé"
 
+msgid "RemindMe cannot start at login"
+msgstr "RemindMe ne peut pas démarrer à l'ouverture de session"
+
+msgid ""
+"A pending timer may be lost when you log out. Check that the autostart "
+"folder is writable."
+msgstr "Un minuteur en attente peut être perdu lors de la déconnexion. Vérifiez que le dossier de démarrage automatique est accessible en écriture."
+
 msgid "RemindMe Timer"
 msgstr "Minuteur RemindMe"
 
@@ -154,12 +162,3 @@ msgstr "#%1 %2"
 
 msgid "Ringing: #%1"
 msgstr "Sonnerie : n°%1"
-
-msgid "RemindMe"
-msgstr "RemindMe"
-
-msgid "Timer reminders"
-msgstr "Rappels de minuteur"
-
-msgid "Sound played when a remindme timer expires"
-msgstr "Son joué lorsque le minuteur RemindMe se termine"

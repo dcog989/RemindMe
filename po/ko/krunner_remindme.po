@@ -47,6 +47,14 @@ msgstr "타이머 종료됨"
 msgid "Your timer has finished"
 msgstr "타이머가 종료되었습니다"
 
+msgid "RemindMe cannot start at login"
+msgstr "RemindMe가 로그인 시 시작할 수 없습니다"
+
+msgid ""
+"A pending timer may be lost when you log out. Check that the autostart "
+"folder is writable."
+msgstr "로그아웃할 때 대기 중인 타이머가 손실될 수 있습니다. 자동 시작 폴더에 쓸 수 있는지 확인하세요."
+
 msgid "RemindMe Timer"
 msgstr "RemindMe 타이머"
 
@@ -154,12 +162,3 @@ msgstr "#%1 %2"
 
 msgid "Ringing: #%1"
 msgstr "울리는 중: #%1"
-
-msgid "RemindMe"
-msgstr "RemindMe"
-
-msgid "Timer reminders"
-msgstr "타이머 알림"
-
-msgid "Sound played when a remindme timer expires"
-msgstr "RemindMe 타이머가 만료될 때 재생되는 소리"
