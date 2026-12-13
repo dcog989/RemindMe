@@ -8,6 +8,8 @@
 #include <KConfig>
 
 #include <QApplication>
+#include <QDir>
+#include <QFile>
 #include <QLabel>
 #include <QList>
 #include <QPushButton>
@@ -55,6 +57,28 @@ class RemindmeAlarmPresenterTest : public QObject
         return TimerInfo{.id = id, .deadline = 0, .message = message};
     }
 
+    QString stateFilePath() const
+    {
+        return tempDir->filePath(QStringLiteral("timers.json"));
+    }
+
+    // Makes the next save fail: QSaveFile::commit() renames its temporary file over the state path,
+    // and that fails when the path is a directory (also as root, unlike a read-only directory).
+    bool makeStateFileUnwritable()
+    {
+        return QFile::remove(stateFilePath()) && QDir().mkpath(stateFilePath());
+    }
+
+    static bool mentionsSaveFailure(const QWidget *dialog)
+    {
+        for (const QLabel *label : dialog->findChildren<QLabel *>()) {
+            if (label->text().contains(QStringLiteral("Could not save"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static void clickButton(QWidget *window, const QString &text)
     {
         for (QPushButton *button : window->findChildren<QPushButton *>()) {
@@ -83,7 +107,7 @@ private Q_SLOTS:
         scheduler = std::make_unique<TestDeadlineScheduler>([this]() {
             return fakeNowMs;
         });
-        engine = std::make_unique<RemindmeEngine>(nullptr, tempDir->filePath(QStringLiteral("timers.json")), scheduler.get());
+        engine = std::make_unique<RemindmeEngine>(nullptr, stateFilePath(), scheduler.get());
         presenter = std::make_unique<AlarmPresenter>(*engine);
     }
 
@@ -124,7 +148,14 @@ private Q_SLOTS:
 
     void testReminderOverviewShowsEveryTimer()
     {
-        presenter->presentReminders({timer(1, QStringLiteral("one")), timer(2, QStringLiteral("two")), timer(3, QStringLiteral("three"))});
+        // Real engine entries: the Cancel button must drop the timer, not only its row.
+        const auto one = engine->create(10 * 60, QStringLiteral("one"));
+        const auto two = engine->create(20 * 60, QStringLiteral("two"));
+        const auto three = engine->create(30 * 60, QStringLiteral("three"));
+        QVERIFY(one.has_value());
+        QVERIFY(two.has_value());
+        QVERIFY(three.has_value());
+        presenter->presentReminders({*one, *two, *three});
 
         // One window for the whole set, with one cancel button per timer.
         const QList<ReminderListDialog *> dialogs = visibleDialogs<ReminderListDialog>();
@@ -135,7 +166,7 @@ private Q_SLOTS:
         QCOMPARE(dialog->minimumHeight(), dialog->maximumHeight());
         QCOMPARE(dialog->height(), dialog->minimumHeight());
 
-        // Acting on a timer drops its row; the overview stays open for the rest.
+        // Acting on a timer drops its row and cancels the timer; the overview stays open for the rest.
         for (QPushButton *button : dialog->findChildren<QPushButton *>()) {
             if (button->text() == QStringLiteral("Cancel timer")) {
                 button->click();
@@ -145,6 +176,24 @@ private Q_SLOTS:
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
         QCOMPARE(dialog->findChildren<QPushButton *>().size(), 2);
         QVERIFY(presenter->isPresenting());
+        QVERIFY(!engine->contains(one->id));
+        QCOMPARE(engine->list().size(), 2);
+    }
+
+    void testReminderOverviewClosesWithTheLastRow()
+    {
+        const auto only = engine->create(10 * 60, QStringLiteral("only"));
+        QVERIFY(only.has_value());
+        presenter->presentReminders({*only});
+        QCOMPARE(visibleDialogs<ReminderListDialog>().size(), 1);
+
+        clickButton(visibleDialogs<ReminderListDialog>().constFirst(), QStringLiteral("Cancel timer"));
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+
+        // With the last row gone the window closes, so an empty overview cannot keep the process up.
+        QVERIFY(visibleDialogs<ReminderListDialog>().isEmpty());
+        QVERIFY(engine->isEmpty());
+        QVERIFY(!presenter->isPresenting());
     }
 
     void testCancelFromTheEngineClosesTheAlarmWindow()
@@ -271,6 +320,38 @@ private Q_SLOTS:
         const QList<TimerInfo> timers = engine->list();
         QCOMPARE(timers.size(), 1);
         QVERIFY(timers.constFirst().deadline > created->deadline);
+    }
+
+    void testSnoozeFailureKeepsTheWindowOpen()
+    {
+        const auto created = engine->create(60, QStringLiteral("tea"));
+        QVERIFY(created.has_value());
+        presenter->presentExpiry(*created);
+        QVERIFY(makeStateFileUnwritable());
+
+        clickButton(visibleDialogs<RemindmeAlarmDialog>().constFirst(), QStringLiteral("Snooze"));
+
+        // An unsaved snooze must not close the window: the alarm would be gone from screen while the
+        // entry is still pending, and the process would be free to exit.
+        QCOMPARE(visibleDialogs<RemindmeAlarmDialog>().size(), 1);
+        QVERIFY(mentionsSaveFailure(visibleDialogs<RemindmeAlarmDialog>().constFirst()));
+        QVERIFY(engine->contains(created->id));
+        QVERIFY(presenter->isPresenting());
+    }
+
+    void testDismissFailureKeepsTheWindowOpen()
+    {
+        const auto created = engine->create(60, QStringLiteral("tea"));
+        QVERIFY(created.has_value());
+        presenter->presentExpiry(*created);
+        QVERIFY(makeStateFileUnwritable());
+
+        clickButton(visibleDialogs<RemindmeAlarmDialog>().constFirst(), QStringLiteral("Dismiss"));
+
+        QCOMPARE(visibleDialogs<RemindmeAlarmDialog>().size(), 1);
+        QVERIFY(mentionsSaveFailure(visibleDialogs<RemindmeAlarmDialog>().constFirst()));
+        QVERIFY(engine->contains(created->id));
+        QVERIFY(presenter->isPresenting());
     }
 
     void testNotifyrcDefinesTheAlarmEvent()
