@@ -137,8 +137,9 @@ QWidget *ReminderListDialog::makeRow(const Remindme::TimerInfo &timer, bool with
 
     auto *descriptionLabel = new QLabel(timer.message.isEmpty() ? i18n("No description") : timer.message, text);
     descriptionLabel->setTextFormat(Qt::PlainText);
-    // The <p> wrapper forces rich text: escaping alone leaves "&" visible as "&amp;" in a tooltip.
-    descriptionLabel->setToolTip(QStringLiteral("<p>%1</p>").arg(timer.message.toHtmlEscaped()));
+    if (!timer.message.isEmpty()) {
+        descriptionLabel->setToolTip(Remindme::messageToolTip(timer.message));
+    }
     // Italic sets the description apart from the due line above it.
     QFont descriptionFont = descriptionLabel->font();
     descriptionFont.setItalic(true);

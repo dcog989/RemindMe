@@ -38,6 +38,9 @@ msgstr "Répéter"
 msgid "Dismiss"
 msgstr "Ignorer"
 
+msgid "Could not save the timer. The alarm is still pending."
+msgstr "Impossible d'enregistrer le minuteur. L'alarme est toujours en attente."
+
 msgid "Timer finished"
 msgstr "Minuteur terminé"
 

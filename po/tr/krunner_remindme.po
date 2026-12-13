@@ -38,6 +38,9 @@ msgstr "Ertele"
 msgid "Dismiss"
 msgstr "Kapat"
 
+msgid "Could not save the timer. The alarm is still pending."
+msgstr "Zamanlayıcı kaydedilemedi. Alarm hâlâ beklemede."
+
 msgid "Timer finished"
 msgstr "Zamanlayıcı doldu"
 

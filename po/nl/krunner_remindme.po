@@ -38,6 +38,9 @@ msgstr "Uitstellen"
 msgid "Dismiss"
 msgstr "Sluiten"
 
+msgid "Could not save the timer. The alarm is still pending."
+msgstr "Kan de timer niet opslaan. Het alarm is nog steeds actief."
+
 msgid "Timer finished"
 msgstr "Timer afgelopen"
 

@@ -38,6 +38,9 @@ msgstr "다시 알림"
 msgid "Dismiss"
 msgstr "닫기"
 
+msgid "Could not save the timer. The alarm is still pending."
+msgstr "타이머를 저장할 수 없습니다. 알람은 아직 대기 중입니다."
+
 msgid "Timer finished"
 msgstr "타이머 종료됨"
 

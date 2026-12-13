@@ -38,6 +38,9 @@ msgstr "Відкласти"
 msgid "Dismiss"
 msgstr "Закрити"
 
+msgid "Could not save the timer. The alarm is still pending."
+msgstr "Не вдалося зберегти таймер. Сигнал усе ще очікує."
+
 msgid "Timer finished"
 msgstr "Таймер завершено"
 

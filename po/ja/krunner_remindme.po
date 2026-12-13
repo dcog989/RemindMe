@@ -38,6 +38,9 @@ msgstr "スヌーズ"
 msgid "Dismiss"
 msgstr "閉じる"
 
+msgid "Could not save the timer. The alarm is still pending."
+msgstr "タイマーを保存できませんでした。アラームはまだ保留中です。"
+
 msgid "Timer finished"
 msgstr "タイマー終了"
 

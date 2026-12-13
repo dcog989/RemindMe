@@ -38,6 +38,9 @@ msgstr "Drzemka"
 msgid "Dismiss"
 msgstr "Odrzuć"
 
+msgid "Could not save the timer. The alarm is still pending."
+msgstr "Nie udało się zapisać minutnika. Alarm nadal oczekuje."
+
 msgid "Timer finished"
 msgstr "Minutnik zakończony"
 

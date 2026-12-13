@@ -38,6 +38,9 @@ msgstr "稍后提醒"
 msgid "Dismiss"
 msgstr "忽略"
 
+msgid "Could not save the timer. The alarm is still pending."
+msgstr "无法保存计时器。闹钟仍在等待中。"
+
 msgid "Timer finished"
 msgstr "计时器已结束"
 

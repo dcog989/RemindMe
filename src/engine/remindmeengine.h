@@ -11,9 +11,13 @@
 
 namespace Remindme
 {
-// How long a snooze extends a timer by; the alarm dialog derives its "Snooze +N minute(s)" label
-// from this value.
-constexpr qint64 snoozeDurationMs = 60 * 1000;
+// Milliseconds in a minute: the snooze spinner counts minutes and the engine stores milliseconds,
+// so both convert through this instead of repeating the factor.
+constexpr qint64 minuteMs = 60 * 1000;
+
+// How long a snooze extends a timer by; the alarm dialog derives its spin box default from this
+// value.
+constexpr qint64 snoozeDurationMs = minuteMs;
 
 // Hard cap on stored timers (active plus unacknowledged alarms), so a script driving the runner
 // cannot grow the state file without bound.

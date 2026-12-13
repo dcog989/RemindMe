@@ -1,12 +1,25 @@
 #include "remindmealarmpresenter.h"
 
 #include <QGuiApplication>
+#include <QTimer>
 
 #include <KNotification>
+
+#include <memory>
 
 #include "remindmealarmdialog.h"
 #include "remindmealarmnotification.h"
 #include "remindmereminderlistdialog.h"
+
+namespace
+{
+// Upper bound on how long a headless alarm may keep the process alive. KNotifications only reports
+// closed() for a notification that was actually shown and closed; a sound-only event (the shipped
+// notifyrc) or a session without a notification server never does, so without this guard the fired
+// alarm would stay pending and the helper could never exit.
+// shortcut: fixed 10 s guard, raise it if a notification server can hold a popup longer.
+constexpr int headlessAlarmAckMs = 10 * 1000;
+}
 
 AlarmPresenter::AlarmPresenter(RemindmeEngine &engine, QObject *parent)
     : QObject(parent)
@@ -95,22 +108,29 @@ void AlarmPresenter::presentDialog(const Remindme::TimerInfo &timer)
     connect(dialog, &RemindmeAlarmDialog::snoozeRequested, this, [this, dialog, timer](int minutes) {
         // Close the window only once the snooze is on disk. On a failed save the alarm stays pending,
         // so the window must stay up (or the process would exit showing nothing for it).
-        if (m_engine.snooze(timer, static_cast<qint64>(minutes) * 60 * 1000)) {
+        if (m_engine.snooze(timer, static_cast<qint64>(minutes) * Remindme::minuteMs)) {
             dialog->accept();
+        } else {
+            dialog->showSaveFailure();
         }
     });
     // Dismiss goes through cancel() below, whose timerRemoved() closes the window once the
-    // acknowledgment is persisted; a failed save leaves it open.
-    connect(dialog, &RemindmeAlarmDialog::dismissRequested, this, [this, timer]() {
-        m_engine.cancel(timer.id);
+    // acknowledgment is persisted; a failed save leaves it open and says why. On success that same
+    // close emits rejected() again, so only the attempt that finds the timer still there reports a
+    // failure.
+    connect(dialog, &RemindmeAlarmDialog::dismissRequested, this, [this, timer, dialog]() {
+        if (m_engine.contains(timer.id) && !m_engine.cancel(timer.id)) {
+            dialog->showSaveFailure();
+        }
     });
     // The window is WA_DeleteOnClose, so closing it may be the last thing holding the process up
     // (e.g. a cancel-by-dismissal leaves no timers); let the host re-check idleness. Drop the
     // tracking entry here too, or the hash grows one stale key per alarm shown. A replacement
-    // window is already stored under the same id by the time the old one dies, so only remove the
-    // entry when the tracked window is gone.
-    connect(dialog, &QObject::destroyed, this, [this, id = timer.id]() {
-        if (m_dialogs.value(id).isNull()) {
+    // window is already stored under the same id by the time the old one dies, so the entry is
+    // removed only while it still points at this window: comparing the pointer works inside
+    // destroyed(), where the QPointer has not been nulled yet (QWidget emits it before ~QObject).
+    connect(dialog, &QObject::destroyed, this, [this, id = timer.id, dialog]() {
+        if (m_dialogs.value(id) == dialog) {
             m_dialogs.remove(id);
         }
         --m_openDialogCount;
@@ -137,16 +157,31 @@ void AlarmPresenter::presentSound(const Remindme::TimerInfo &timer)
     // Count the sound before sending: sendEvent() is asynchronous, and the engine's count signal
     // that reaches the quit check runs first.
     ++m_pendingSoundCount;
-    // A one-shot notification is the headless form of the alarm window, so closing it acknowledges
-    // the fired alarm; otherwise the entry stays pending and replays on every activation.
-    connect(sound, &KNotification::closed, this, [this, id = timer.id]() {
+    // A one-shot notification is the headless form of the alarm window, so ending it acknowledges
+    // the fired alarm; otherwise the entry stays pending and replays on every activation. The
+    // acknowledgement cannot rely on closed() alone (see headlessAlarmAckMs), so both paths share
+    // one handler that runs exactly once.
+    auto acknowledged = std::make_shared<bool>(false);
+    const auto acknowledge = [this, id = timer.id, acknowledged]() {
+        if (*acknowledged) {
+            return;
+        }
+        *acknowledged = true;
         m_engine.cancel(id);
         --m_pendingSoundCount;
         emitFinishedIfIdle();
-    });
+    };
+    connect(sound, &KNotification::closed, this, acknowledge);
     // The presenter outlives every notification, so a closed one would otherwise stay its child
     // (and keep its message) for the rest of the process.
     connect(sound, &KNotification::closed, sound, &QObject::deleteLater);
+    const QPointer<KNotification> notification(sound);
+    QTimer::singleShot(headlessAlarmAckMs, this, [notification, acknowledge]() {
+        acknowledge();
+        if (notification) {
+            notification->close();
+        }
+    });
     sound->sendEvent();
 }
 

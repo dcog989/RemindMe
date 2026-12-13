@@ -71,9 +71,8 @@ RemindmeAlarmDialog::RemindmeAlarmDialog(const Remindme::TimerInfo &timer, qint6
             messageLabel->setTextFormat(Qt::PlainText);
             messageLabel->setWordWrap(true);
             // A single unbroken word cannot wrap, so the fixed width clips it; the tooltip is the
-            // only place the whole message stays readable. Escaping alone does not make the
-            // tooltip rich text, so a plain "&" would show as "&amp;"; the <p> wrapper does.
-            messageLabel->setToolTip(QStringLiteral("<p>%1</p>").arg(timer.message.toHtmlEscaped()));
+            // only place the whole message stays readable (see messageToolTip()).
+            messageLabel->setToolTip(Remindme::messageToolTip(timer.message));
             textLayout->addWidget(messageLabel);
         }
         // A timer that expired while the system was off (e.g. a shutdown) surfaces later than its
@@ -101,15 +100,25 @@ RemindmeAlarmDialog::RemindmeAlarmDialog(const Remindme::TimerInfo &timer, qint6
     auto *controls = new QHBoxLayout;
     auto *snoozeSpin = new QSpinBox(this);
     snoozeSpin->setRange(1, Remindme::maxSnoozeMinutes);
-    snoozeSpin->setValue(Remindme::snoozeDurationMs / (60 * 1000));
+    snoozeSpin->setValue(static_cast<int>(Remindme::snoozeDurationMs / Remindme::minuteMs));
     snoozeSpin->setSuffix(i18n(" min"));
     auto *snoozeButton = new QPushButton(i18n("Snooze"), this);
     auto *dismissButton = new QPushButton(i18n("Dismiss"), this);
+    // The spin box has no visible label; name it so assistive tech says what it sets.
+    snoozeSpin->setAccessibleName(i18n("Snooze"));
     controls->addStretch(1);
     controls->addWidget(snoozeSpin);
     controls->addWidget(snoozeButton);
     controls->addWidget(dismissButton);
     layout->addLayout(controls);
+
+    // Hidden until a save fails: the fixed size below is computed without it, so it only takes
+    // space when there is something to say.
+    m_saveFailureLabel = new QLabel(this);
+    m_saveFailureLabel->setTextFormat(Qt::PlainText);
+    m_saveFailureLabel->setWordWrap(true);
+    m_saveFailureLabel->hide();
+    layout->addWidget(m_saveFailureLabel);
 
     // Fixed to its content, like the overview: a fixed-size window cannot be dragged into KWin's
     // 150 px floor and never opens with empty space. The width is whatever the widest row needs
@@ -117,7 +126,7 @@ RemindmeAlarmDialog::RemindmeAlarmDialog(const Remindme::TimerInfo &timer, qint6
     // the scroll area above.
     layout->activate();
     setWindowFlag(Qt::MSWindowsFixedSizeDialogHint);
-    const int contentWidth = qMin(layout->sizeHint().width(), Remindme::dialogMaxWidth);
+    const int contentWidth = qBound(Remindme::dialogMinWidth, layout->sizeHint().width(), Remindme::dialogMaxWidth);
     if (scroll) {
         // The scroll area's own hint is a fixed default (several times taller than one line), so
         // the window would open with empty space under a short message. Size it to the wrapped
@@ -153,4 +162,17 @@ RemindmeAlarmDialog::RemindmeAlarmDialog(const Remindme::TimerInfo &timer, qint6
             sound->close();
         }
     });
+}
+
+void RemindmeAlarmDialog::showSaveFailure()
+{
+    if (m_saveFailureLabel->isVisible()) {
+        return;
+    }
+    m_saveFailureLabel->setText(i18n("Could not save the timer. The alarm is still pending."));
+    m_saveFailureLabel->show();
+    // The fixed size was computed without this line; grow the height to fit it, keeping the width.
+    layout()->invalidate();
+    layout()->activate();
+    setFixedSize(width(), layout()->sizeHint().height());
 }

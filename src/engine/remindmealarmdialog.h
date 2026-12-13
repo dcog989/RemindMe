@@ -4,6 +4,8 @@
 
 #include "timerinfo.h"
 
+class QLabel;
+
 namespace Remindme
 {
 // A timer that surfaces this far past its deadline or less is shown as having fired on time; only
@@ -22,6 +24,13 @@ constexpr qint64 maxAlarmSoundMs = 10 * 60 * 1000;
 constexpr int dialogMinWidth = 480;
 constexpr int dialogMaxWidth = 640;
 constexpr int dialogMaxScreenHeightShare = 3;
+
+// Tooltip text for a message typed by the user: escaping alone leaves the result plain, so an "&"
+// would show as "&amp;"; the <p> wrapper forces rich text.
+inline QString messageToolTip(const QString &message)
+{
+    return QStringLiteral("<p>%1</p>").arg(message.toHtmlEscaped());
+}
 }
 
 // The expiry alarm: title "RemindMe timer finished", the timer's message, and a looping sound
@@ -35,9 +44,16 @@ public:
     // rest of the engine instead of the wall clock.
     explicit RemindmeAlarmDialog(const Remindme::TimerInfo &timer, qint64 nowMs, QWidget *parent = nullptr);
 
+    // Reports a snooze or dismissal the engine could not persist. The window stays open so the
+    // alarm is not lost, and the user learns why the buttons seemed to do nothing.
+    void showSaveFailure();
+
 Q_SIGNALS:
     // minutes is the snooze length the user picked in the spin box.
     void snoozeRequested(int minutes);
     // Emitted when "Dismiss" acknowledges the alarm, or the window is closed (X or Esc).
     void dismissRequested();
+
+private:
+    QLabel *m_saveFailureLabel = nullptr;
 };

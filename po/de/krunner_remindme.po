@@ -38,6 +38,9 @@ msgstr "Schlummern"
 msgid "Dismiss"
 msgstr "Verwerfen"
 
+msgid "Could not save the timer. The alarm is still pending."
+msgstr "Der Timer konnte nicht gespeichert werden. Der Alarm ist weiterhin aktiv."
+
 msgid "Timer finished"
 msgstr "Timer abgelaufen"
 

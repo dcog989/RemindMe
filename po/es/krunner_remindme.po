@@ -38,6 +38,9 @@ msgstr "Posponer"
 msgid "Dismiss"
 msgstr "Descartar"
 
+msgid "Could not save the timer. The alarm is still pending."
+msgstr "No se pudo guardar el temporizador. La alarma sigue pendiente."
+
 msgid "Timer finished"
 msgstr "Temporizador finalizado"
 

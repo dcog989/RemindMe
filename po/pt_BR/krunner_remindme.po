@@ -38,6 +38,9 @@ msgstr "Soneca"
 msgid "Dismiss"
 msgstr "Dispensar"
 
+msgid "Could not save the timer. The alarm is still pending."
+msgstr "Não foi possível salvar o timer. O alarme ainda está pendente."
+
 msgid "Timer finished"
 msgstr "Timer finalizado"
 
