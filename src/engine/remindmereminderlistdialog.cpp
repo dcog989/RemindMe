@@ -53,8 +53,12 @@ ReminderListDialog::ReminderListDialog(const QList<Remindme::TimerInfo> &timers,
     setTimers(timers);
 }
 
-void ReminderListDialog::setTimers(const QList<Remindme::TimerInfo> &timers)
+void ReminderListDialog::setTimers(QList<Remindme::TimerInfo> timers)
 {
+    // Soonest deadline first, whatever order the caller supplied: the timer about to expire is the
+    // one the user opened this window for. Stable, so equal deadlines keep the caller's id order.
+    std::ranges::stable_sort(timers, {}, &Remindme::TimerInfo::deadline);
+
     // Rebuilding the whole list beats patching it: a row's height and the window's fixed size both
     // follow the set, and a cancel from here must not leave the row of a timer that is gone.
     while (QLayoutItem *item = m_layout->takeAt(0)) {

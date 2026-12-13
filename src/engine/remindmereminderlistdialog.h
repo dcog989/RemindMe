@@ -25,8 +25,9 @@ public:
     explicit ReminderListDialog(const QList<Remindme::TimerInfo> &timers, std::function<qint64()> nowMs, QWidget *parent = nullptr);
 
     // Rebuilds the rows from the current timer set. The window stays open and keeps its place, so a
-    // timer created or cancelled elsewhere shows up (or goes) while the user is watching.
-    void setTimers(const QList<Remindme::TimerInfo> &timers);
+    // timer created or cancelled elsewhere shows up (or goes) while the user is watching. The set is
+    // ordered here, not by the caller: whichever source supplies it, the next deadline is on top.
+    void setTimers(QList<Remindme::TimerInfo> timers);
 
 Q_SIGNALS:
     // Emitted when "Cancel timer" drops that timer. Closing the window keeps every timer running.

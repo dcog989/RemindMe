@@ -3,11 +3,13 @@
 #include "remindmealarmnotification.h"
 #include "remindmeengine.h"
 #include "remindmereminderlistdialog.h"
+#include "remindmetime.h"
 #include "testdeadlinescheduler.h"
 
 #include <KConfig>
 
 #include <QApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QLabel>
@@ -195,6 +197,26 @@ private Q_SLOTS:
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
         QCOMPARE(visibleDialogs<ReminderListDialog>().size(), 1);
         QCOMPARE(dialog->findChildren<QPushButton *>().size(), 2);
+    }
+
+    void testReminderOverviewListsTheSoonestFirst()
+    {
+        // Created longest-first on purpose: the set arrives id-ordered, and the window must still
+        // put the next deadline at the top.
+        const auto later = engine->create(20 * 60, QStringLiteral("later"));
+        const auto sooner = engine->create(10 * 60, QStringLiteral("sooner"));
+        QVERIFY(later.has_value());
+        QVERIFY(sooner.has_value());
+        presenter->presentReminders(engine->list());
+
+        QList<QString> dueLines;
+        for (const QLabel *label : visibleDialogs<ReminderListDialog>().constFirst()->findChildren<QLabel *>()) {
+            if (label->text().startsWith(QStringLiteral("Due "))) {
+                dueLines.append(label->text());
+            }
+        }
+        QCOMPARE(dueLines.size(), 2);
+        QCOMPARE(dueLines.constFirst(), QStringLiteral("Due %1.").arg(Remindme::formatReminderTime(QDateTime::fromMSecsSinceEpoch(sooner->deadline), false)));
     }
 
     void testReminderOverviewClosesWithTheLastRow()
