@@ -16,6 +16,9 @@ cmake --preset "$preset"
 cmake --build --preset "$preset"
 # shellcheck disable=SC2086
 $sudo cmake --install "build/$preset"
+# Keep the file list where `just clean` cannot take it: the build manifest is the only record of
+# what to remove later.
+install -Dm644 "build/$preset/install_manifest.txt" "$manifest_copy"
 
 echo "==> Installed ($preset). Restarting KRunner"
 bash "$script_dir/restart-krunner.sh"

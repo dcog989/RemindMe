@@ -150,6 +150,9 @@ init preset="user":
 # Build and install a preset.
 install preset="user": (build preset)
     cmake --install build/{{ preset }}
+    # The build manifest is the only record of what to remove, and `just clean` deletes build/.
+    install -Dm644 build/{{ preset }}/install_manifest.txt \
+        "${XDG_DATA_HOME:-$HOME/.local/share}/krunner-remindme/install_manifest.txt"
 
 #----------------------------------------------------------------------
 # Run every available linter; missing tools and not-yet-added configs are skipped.

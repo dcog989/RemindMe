@@ -13,8 +13,11 @@ cd "$script_dir/.."
 source "$script_dir/preset-args.sh" "$@"
 
 manifest="build/$preset/install_manifest.txt"
+# The copy install.sh and the `install` recipe record survives `just clean`; prefer it when the
+# build tree is gone.
+[ -f "$manifest" ] || manifest="$manifest_copy"
 if [ ! -f "$manifest" ]; then
-  echo "no install manifest at $manifest; install a preset first (just reload)" >&2
+  echo "no install manifest in build/$preset or at $manifest_copy; install a preset first (just reload)" >&2
   exit 1
 fi
 
