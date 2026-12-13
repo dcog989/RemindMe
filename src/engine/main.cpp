@@ -39,7 +39,6 @@ int main(int argc, char **argv)
     // ~/.local/share/krunner-remindme so existing timers.json keeps being found.
     const QString appName = QStringLiteral("krunner-remindme");
     app.setApplicationName(appName);
-    app.setOrganizationDomain(QStringLiteral("io.github.dcog989"));
     // The Wayland app id and the window icon both come from this name: KWin looks up
     // krunner-remindme.desktop (installed from data/) and pulls its name and icon from there. The
     // icon is also set explicitly so the alarm window is not generic on X11.
@@ -74,13 +73,15 @@ int main(int argc, char **argv)
     // 30 s stale time would let a second starter delete a live lock, so disable only the age-based
     // check; a dead PID is still detected and its lock removed.
     instanceLock.setStaleLockTime(0);
-    if (!dataDir.isEmpty()) {
-        if (!QDir().mkpath(dataDir)) {
-            qWarning() << "Could not create the state directory" << dataDir;
-        } else if (!instanceLock.tryLock()) {
-            qWarning() << "Another RemindMe instance is already running; exiting";
-            return 1;
-        }
+    // Without the state directory nothing can be persisted, so every create() would fail silently;
+    // refuse to start instead of owning the service name while timers cannot work.
+    if (dataDir.isEmpty() || !QDir().mkpath(dataDir)) {
+        qWarning() << "Could not create the state directory" << dataDir;
+        return 1;
+    }
+    if (!instanceLock.tryLock()) {
+        qWarning() << "Another RemindMe instance is already running; exiting";
+        return 1;
     }
 
     RemindmeEngine engine;
@@ -134,9 +135,7 @@ int main(int argc, char **argv)
         }
     };
 
-    QObject::connect(&engine, &RemindmeEngine::timerExpired, &presenter, [&presenter](const Remindme::TimerInfo &timer) {
-        presenter.presentExpiry(timer);
-    });
+    QObject::connect(&engine, &RemindmeEngine::timerExpired, &presenter, &AlarmPresenter::presentExpiry);
     QObject::connect(&engine, &RemindmeEngine::remindersRequested, &presenter, &AlarmPresenter::presentReminders);
     // The last alarm window or in-flight sound going away may have removed the last reason to stay
     // alive (e.g. a cancel-by-dismissal, whose count change fired while the window was still
@@ -154,9 +153,7 @@ int main(int argc, char **argv)
     // One-shot fallback for the single case that emits no count change: an activation that
     // only queried an already-empty state. Give any pending call time to arrive, then exit
     // if the service is still idle instead of lingering as a permanent background process.
-    QTimer::singleShot(idleQuitFallbackMs, &app, [&tryQuit]() {
-        tryQuit();
-    });
+    QTimer::singleShot(idleQuitFallbackMs, &app, tryQuit);
 
     return app.exec();
 }
